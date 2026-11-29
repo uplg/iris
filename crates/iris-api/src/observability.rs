@@ -2,7 +2,7 @@ use tracing_subscriber::{EnvFilter, fmt, prelude::*};
 
 pub fn init_tracing() {
     // html5ever WARN-spams "foster parenting not implemented" on the
-    // garbage markup real trackers serve (HDT tables, TL pages) — one
+    // garbage markup real trackers serve (TL pages) — one
     // parse can emit hundreds of lines. Real parse failures surface as
     // provider errors, so nothing of value is lost at error-level. The
     // directive is appended in code so a deployment's own RUST_LOG

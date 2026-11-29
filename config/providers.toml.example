@@ -13,18 +13,9 @@ api_key_env = "C411_API_KEY"
 # movie_categories = "2000,2030,2040,2045,2050"
 # tv_categories    = "5000,5030,5040,5045,5070"
 
-# TheOldSchool — UNIT3D tracker, JSON:API native (UNIT3D doesn't ship
+# SeedPool — UNIT3D tracker, JSON:API native (UNIT3D doesn't ship
 # Torznab; use `kind = "unit3d"` for any UNIT3D-derived indexer:
-# BLU, Aither, AvistaZ, etc.).
-[[providers]]
-id = "tos"
-kind = "unit3d"
-enabled = true
-base_url = "https://theoldschool.cc"
-api_key_env = "TOS_API_KEY"
-
-# SeedPool — another UNIT3D tracker; identical wiring, just a
-# different base_url + api_key_env. Ships English releases
+# BLU, Aither, AvistaZ, etc.). Ships English releases
 # without explicit language markers, so the search/scheduler
 # language detector falls through to `default_language` for
 # anything it can't classify — gives anglophone users an EN
@@ -40,19 +31,6 @@ api_key_env = "SEEDPOOL_API_KEY"
 # lists them all, and only those are searched (books, games left out):
 # movie_category_ids = [1, 7, 13]
 # tv_category_ids = [2, 6, 14, 15]
-default_language = "english"
-
-# HD-Torrents — English private HD tracker with no API at all: the
-# provider logs in with your site credentials (cookie session) and
-# scrapes the torrents.php HTML. Like Seedpool, releases ship without
-# language markers → default_language gives them the EN badge.
-[[providers]]
-id = "hdt"
-kind = "hdtorrents"
-enabled = true
-base_url = "https://hd-torrents.org"
-username_env = "HDT_USERNAME"
-password_env = "HDT_PASSWORD"
 default_language = "english"
 
 # Generic Torznab indexer (Jackett-fed, Prowlarr-fed, NewzNab clones).

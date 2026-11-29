@@ -7,8 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **ZXX CLUB tracker**: francophone general tracker, searched through its
+  Torznab feed, and a grab still downloads after a server restart. Its API
+  key opens the feed only (the release pages sit behind a site login with a
+  Turnstile challenge), so a release's details are the feed's: date, size,
+  peers.
+
+- **AvistaZ and CinemaZ trackers**: Asian films and series, world and
+  arthouse cinema, searched through the network's JSON API with the site
+  username, password and PID. The network allows one call every 6 seconds, so
+  searches of either wait their turn. A release's details list its audio and
+  subtitle languages.
+
 ### Removed
 
+- **TR4KER** has closed: its provider is gone, and with it the Torznab
+  `api_key_header` option only it used.
+- **HD-Torrents**: its provider (`kind = "hdtorrents"`) is gone. An entry of
+  that kind, or of `tr4ker`, left in a `providers.toml` is skipped at boot
+  with an error in the log.
+- **Memphis** and **TheOldSchool** leave the shipped `providers.toml`, and
+  the Torznab layer no longer reads a TMDB id out of Memphis's `<comments>`
+  links.
 - `just rehearsal-fetch` / `just rehearsal` (the local copy of production).
 
 ## [1.7.2] - 2026-11-29

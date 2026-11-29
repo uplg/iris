@@ -43,7 +43,7 @@ class RegrabRefusedTest {
     private val gone = HistoryItem(
         completed = false, deleted = true, fileIdx = 0, infohash = "ee01", lastWatchedAt = OffsetDateTime.now().minusDays(3),
         positionSeconds = 3_100.0, tmdbVerified = true, torrentName = "Past.Lives.2023.1080p.WEB", collectionTitle = "Past Lives",
-        durationSeconds = 6_300.0, sourceProvider = "tr4ker", sourceExternalId = "z1", kind = MediaKind.movie,
+        durationSeconds = 6_300.0, sourceProvider = "zxx", sourceExternalId = "z1", kind = MediaKind.movie,
     )
     private val calls = mutableListOf<Pair<String, List<Any?>>>()
     private val api = fakeApi(

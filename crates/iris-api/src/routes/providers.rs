@@ -137,7 +137,7 @@ mod tests {
         let dead = "http://127.0.0.1:1";
         let entries: Vec<ProviderEntry> = [
             serde_json::json!({ "id": "nyaa", "kind": "nyaa", "base_url": dead }),
-            serde_json::json!({ "id": "tr4ker", "kind": "nyaa", "base_url": dead }),
+            serde_json::json!({ "id": "zxx", "kind": "nyaa", "base_url": dead }),
             serde_json::json!({ "id": "tos", "kind": "unit3d", "enabled": false }),
         ]
         .into_iter()
@@ -184,16 +184,9 @@ mod tests {
         let (status, _) = call(&app, "GET", "/api/admin/providers", &member_token, None).await;
         assert_eq!(status, StatusCode::FORBIDDEN);
         let off = Some(r#"{"enabled":false}"#);
-        let (status, _) = call(
-            &app,
-            "PUT",
-            "/api/admin/providers/tr4ker",
-            &member_token,
-            off,
-        )
-        .await;
+        let (status, _) = call(&app, "PUT", "/api/admin/providers/zxx", &member_token, off).await;
         assert_eq!(status, StatusCode::FORBIDDEN);
-        assert!(state.providers().is_enabled("tr4ker"));
+        assert!(state.providers().is_enabled("zxx"));
 
         let (status, list) = call(&app, "GET", "/api/admin/providers", &admin_token, None).await;
         assert_eq!(status, StatusCode::OK);
@@ -203,20 +196,13 @@ mod tests {
             .iter()
             .map(|p| p["id"].as_str().unwrap())
             .collect();
-        assert_eq!(ids, ["nyaa", "tos", "tr4ker"]);
+        assert_eq!(ids, ["nyaa", "tos", "zxx"]);
         assert_eq!(list[1]["configured"], false);
 
-        let (status, row) = call(
-            &app,
-            "PUT",
-            "/api/admin/providers/tr4ker",
-            &admin_token,
-            off,
-        )
-        .await;
+        let (status, row) = call(&app, "PUT", "/api/admin/providers/zxx", &admin_token, off).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(row["enabled"], false);
-        assert!(!state.providers().is_enabled("tr4ker"));
+        assert!(!state.providers().is_enabled("zxx"));
         assert_eq!(state.providers().ids(), ["nyaa"]);
 
         let on = Some(r#"{"enabled":true}"#);
@@ -228,12 +214,12 @@ mod tests {
         let audit = iris_db::audit::list(&pool, 10, 0).await.unwrap();
         assert_eq!(audit.len(), 1);
         assert_eq!(audit[0].action, "provider.disable");
-        assert_eq!(audit[0].resource_id.as_deref(), Some("tr4ker"));
+        assert_eq!(audit[0].resource_id.as_deref(), Some("zxx"));
 
         let rebooted = registry();
-        assert!(rebooted.is_enabled("tr4ker"));
+        assert!(rebooted.is_enabled("zxx"));
         super::load_overrides(&pool, &rebooted).await;
-        assert!(!rebooted.is_enabled("tr4ker") && rebooted.is_enabled("nyaa"));
+        assert!(!rebooted.is_enabled("zxx") && rebooted.is_enabled("nyaa"));
     }
 
     #[tokio::test]
@@ -241,11 +227,11 @@ mod tests {
         let pool = migrated_pool().await;
         let user = make_user(&pool).await;
         let state = AppState::for_tests(pool, registry()).await;
-        state.providers().set_enabled("tr4ker", false);
+        state.providers().set_enabled("zxx", false);
         let token = state.jwt().issue_access(user, false).unwrap();
         let app = crate::app::build_router(state.clone());
 
-        let grab = Some(r#"{"provider_id":"tr4ker","external_id":"42"}"#);
+        let grab = Some(r#"{"provider_id":"zxx","external_id":"42"}"#);
         for path in ["/api/torrents", "/api/torrents/preview"] {
             let (status, body) = call(&app, "POST", path, &token, grab).await;
             assert_eq!(status, StatusCode::CONFLICT, "{path}");
@@ -255,7 +241,7 @@ mod tests {
         let (status, body) = call(
             &app,
             "GET",
-            "/api/search/details?provider=tr4ker&id=42",
+            "/api/search/details?provider=zxx&id=42",
             &token,
             None,
         )

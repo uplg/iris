@@ -19,11 +19,6 @@
 //! base_url = "https://indexer.example"   # without /api — appended via `api_path`
 //! api_path = "/api"                       # optional, default "/api"
 //! api_key_env = "MYINDEXER_API_KEY"
-//! # ALSO send the key as this HTTP header on every request (tr4ker's
-//! # REST-era keys authenticate via header; the spec `apikey=` query
-//! # param is still sent alongside, so either scheme satisfies the
-//! # indexer).
-//! # api_key_header = "X-Api-Key"
 //! # optional category overrides — comma-separated Torznab category IDs.
 //! # Defaults follow the spec's coarse buckets (2000=movies, 5000=tv).
 //! # movie_categories = "2000,2030,2040,2045,2050,2060"
@@ -31,7 +26,7 @@
 //! # referer    = "https://indexer.example/"
 //! # user_agent = "..."
 //! # The indexer's `t=tvsearch` breaks on `q` (0 hits whenever a query
-//! # string is present — e.g. Memphis): route TV queries through the
+//! # string is present — e.g. AstraTorrent): route TV queries through the
 //! # generic `t=search` with the RAW query instead, so the SxxExx marker
 //! # stays in the substring match, keeping the TV category filter.
 //! # `t=tvsearch` withOUT `q` still serves `latest`.
@@ -53,9 +48,7 @@ use quick_xml::Reader;
 use quick_xml::escape::unescape as xml_unescape;
 use quick_xml::events::attributes::Attribute;
 use quick_xml::events::{BytesRef, BytesText, Event};
-use reqwest::header::{
-    ACCEPT, ACCEPT_LANGUAGE, HeaderMap, HeaderName, HeaderValue, REFERER, USER_AGENT,
-};
+use reqwest::header::{ACCEPT, ACCEPT_LANGUAGE, HeaderMap, HeaderValue, REFERER, USER_AGENT};
 use reqwest::{Client, StatusCode};
 use tokio::sync::Mutex;
 use url::Url;
@@ -106,7 +99,7 @@ struct CachedDetails {
 /// Shape a cached feed item into the wire [`TorrentDetails`]. Indexers
 /// with nothing better echo the release name into `<description>`
 /// (`YggReborn`) — an identical line under the title is noise, so it's
-/// dropped; a real synopsis (Memphis) passes through as plain text.
+/// dropped; a real synopsis passes through as plain text.
 fn cached_to_details(provider_id: &str, external_id: &str, d: CachedDetails) -> TorrentDetails {
     let description = d
         .description
@@ -227,14 +220,6 @@ impl TorznabProvider {
                     .map_err(|e| Error::Provider(format!("torznab referer invalid: {e}")))?,
             );
         }
-        if let Some(name) = entry.fields.get("api_key_header").and_then(|v| v.as_str()) {
-            let header_name = HeaderName::from_bytes(name.as_bytes())
-                .map_err(|e| Error::Provider(format!("torznab api_key_header invalid: {e}")))?;
-            let mut value = HeaderValue::from_str(&api_key)
-                .map_err(|e| Error::Provider(format!("torznab api_key not header-safe: {e}")))?;
-            value.set_sensitive(true);
-            headers.insert(header_name, value);
-        }
 
         let http = crate::tls::client_builder()
             .default_headers(headers)
@@ -265,7 +250,7 @@ impl TorznabProvider {
         self.link_cache.lock().await.put(external_id, url);
     }
 
-    fn api_url(&self) -> Result<Url> {
+    pub(crate) fn api_url(&self) -> Result<Url> {
         self.base_url
             .join(&self.api_path)
             .map_err(|e| Error::Provider(format!("torznab join api path: {e}")))
@@ -281,9 +266,9 @@ impl TorznabProvider {
         page: u32,
         limit: u32,
     ) -> Result<ProviderPage> {
-        // One immediate retry on 5xx: tr4ker's nginx 502s transiently when
-        // a PHP worker recycles, and a single second attempt makes most of
-        // those invisible. 4xx (bad key, bad request) stays fatal — a
+        // One immediate retry on 5xx: a reverse proxy 502s transiently when
+        // a worker behind it recycles, and a single second attempt makes
+        // most of those invisible. 4xx (bad key, bad request) stays fatal — a
         // retry can't fix it.
         let mut attempt = 0u8;
         let body = loop {
@@ -509,10 +494,9 @@ impl SearchProvider for TorznabProvider {
     /// Served from the feed-item snapshot captured at search time — the
     /// same session-locality contract as `resolve()`'s link cache. Most
     /// generic Torznab indexers expose no separate detail endpoint
-    /// (`YggReborn`'s site hides behind a Cloudflare challenge, Memphis's
-    /// SPA API is session-cookie-gated), so the feed IS the detail
-    /// source: synopsis when the indexer fills `<description>`
-    /// (Memphis), plus category / date / seeders / size either way.
+    /// (`YggReborn`'s site hides behind a Cloudflare challenge), so the
+    /// feed IS the detail source: synopsis when the indexer fills
+    /// `<description>`, plus category / date / seeders / size either way.
     async fn details(&self, external_id: &str) -> Result<Option<TorrentDetails>> {
         Ok(self
             .details_cache
@@ -640,12 +624,8 @@ struct RawItem {
     freeleech: bool,
     description: Option<String>,
     pub_date: Option<String>,
-    /// Release-page URL from `<comments>`. Memphis encodes the media
-    /// identity in it (`…&media=tmdbmovie21028&…`) — its feed carries
-    /// no `tmdbid` attr at all.
-    comments: Option<String>,
     /// `peers` = seeders + leechers per the Torznab spec. Kept raw so
-    /// leechers can be derived when the indexer (Memphis) emits no
+    /// leechers can be derived when the indexer emits no
     /// dedicated `leechers` attr.
     peers: Option<u32>,
     grabs: Option<u64>,
@@ -733,9 +713,6 @@ impl RawItem {
             (Some(s), Some(p)) if p >= s => Some(p - s),
             _ => None,
         });
-        let tmdb_id = self
-            .tmdb_id
-            .or_else(|| self.comments.as_deref().and_then(tmdb_id_from_comments));
         let language = language_hint(&self.languages).map(str::to_string);
 
         SearchResult {
@@ -753,7 +730,7 @@ impl RawItem {
             freeleech: self.freeleech,
             uploader: None,
             uploaded_at,
-            tmdb_id,
+            tmdb_id: self.tmdb_id,
             kind,
             poster_url: None,
             title_match: None,
@@ -781,7 +758,7 @@ impl RawItem {
 /// itself carries no tag (`Dune (1984) - 1080p FR EN x264`). Two or more
 /// audio languages is a multi-audio release; a single unknown language
 /// says nothing the badge can show.
-fn language_hint(languages: &[String]) -> Option<&'static str> {
+pub(crate) fn language_hint(languages: &[String]) -> Option<&'static str> {
     let mut distinct: Vec<&str> = languages.iter().map(String::as_str).collect();
     distinct.sort_unstable();
     distinct.dedup();
@@ -791,21 +768,6 @@ fn language_hint(languages: &[String]) -> Option<&'static str> {
         [] | [_] => None,
         _ => Some("multi"),
     }
-}
-
-/// TMDB id from a Memphis-style `<comments>` URL
-/// (`…?view=release&media=tmdbmovie21028&torrent=10163`). Only the
-/// `media=tmdb…` namespace maps to TMDB — the same field also carries
-/// `tvdb…` / `anilist…` / free-form slugs, all of which live in other
-/// id spaces and must never leak into `tmdb_id`.
-fn tmdb_id_from_comments(comments: &str) -> Option<u64> {
-    let rest = comments.split("media=tmdb").nth(1)?;
-    let digits: String = rest
-        .chars()
-        .skip_while(char::is_ascii_alphabetic)
-        .take_while(char::is_ascii_digit)
-        .collect();
-    digits.parse().ok().filter(|&n| n > 0)
 }
 
 /// Torznab categories: 2xxx = movies, 5xxx = TV. Other namespaces
@@ -828,7 +790,6 @@ enum TagKind {
     Category,
     Description,
     PubDate,
-    Comments,
 }
 
 fn parse_torznab_xml(body: &str) -> Result<ParsedTorznab> {
@@ -941,7 +902,6 @@ fn handle_start(
         "category" => *last_tag = Some(TagKind::Category),
         "description" => *last_tag = Some(TagKind::Description),
         "pubDate" => *last_tag = Some(TagKind::PubDate),
-        "comments" => *last_tag = Some(TagKind::Comments),
         _ => *last_tag = None,
     }
 }
@@ -1027,7 +987,6 @@ fn apply_text(item: &mut RawItem, kind: TagKind, text: String) {
         }
         TagKind::Description => item.description = Some(text),
         TagKind::PubDate => item.pub_date = Some(text),
-        TagKind::Comments => item.comments = Some(text),
     }
 }
 
@@ -1208,7 +1167,7 @@ pub(crate) mod tests {
             ("search", CatBucket::None, false)
         );
 
-        // tvsearch_q = false (Memphis): TV queries fall back to the
+        // tvsearch_q = false: TV queries fall back to the
         // generic op, keep the TV cat filter, and drop structured
         // season/ep (the raw SxxExx query is the filter).
         assert_eq!(
@@ -1336,7 +1295,6 @@ pub(crate) mod tests {
                 freeleech: self.freeleech,
                 description: self.description.clone(),
                 pub_date: self.pub_date.clone(),
-                comments: self.comments.clone(),
                 peers: self.peers,
                 grabs: self.grabs,
                 year_attr: self.year_attr,
@@ -1471,46 +1429,15 @@ pub(crate) mod tests {
         );
     }
 
-    #[test]
-    fn tmdb_only_from_the_tmdb_comments_namespace() {
-        // Memphis-style comments URL: tmdb namespace yields the id…
-        assert_eq!(
-            tmdb_id_from_comments(
-                "https://memphis.fit/?view=release&media=tmdbmovie21028&torrent=10163"
-            ),
-            Some(21028)
-        );
-        // …every other namespace (different id spaces) must NOT.
-        assert_eq!(
-            tmdb_id_from_comments("https://memphis.fit/?view=release&media=tvdb473018&torrent=1"),
-            None
-        );
-        assert_eq!(
-            tmdb_id_from_comments(
-                "https://memphis.fit/?view=release&media=anilist202269&torrent=2"
-            ),
-            None
-        );
-        assert_eq!(
-            tmdb_id_from_comments(
-                "https://memphis.fit/?view=release&media=filmbringingdownthehouse2002&torrent=3"
-            ),
-            None
-        );
-    }
-
-    // Memphis-shaped item: no `leechers`/`tmdbid` attrs — leechers must
-    // come from `peers − seeders`, the TMDB id from `<comments>`, and
-    // the synopsis + grabs must round-trip into the details snapshot.
-    const MEMPHIS_LIKE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+    // No `leechers` attr: leechers must come from `peers − seeders`.
+    const PEERS_ONLY: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:torznab="http://torznab.com/schemas/2015/feed">
   <channel>
-    <title>Memphis</title>
+    <title>Indexer</title>
     <item>
       <title>Some.Movie.1980.MULTi.1080p.BluRay.x264-GRP</title>
-      <guid isPermaLink="false">memphis-10163</guid>
-      <link>https://memphis.fit/api/torznab/download/10163?apikey=KEY</link>
-      <comments>https://memphis.fit/?view=release&amp;media=tmdbmovie21028&amp;torrent=10163</comments>
+      <guid isPermaLink="false">idx-10163</guid>
+      <link>https://indexer.example/api/torznab/download/10163?apikey=KEY</link>
       <description>Trois jeunes filles partent a la conquete des Moscovites.</description>
       <pubDate>Mon, 10 Aug 2026 17:35:15 +0000</pubDate>
       <torznab:attr name="category" value="2000" />
@@ -1523,15 +1450,14 @@ pub(crate) mod tests {
 </rss>"#;
 
     #[test]
-    fn memphis_like_item_derives_leechers_and_tmdb() {
-        let p = parse_torznab_xml(MEMPHIS_LIKE).expect("parse");
+    fn leechers_are_derived_from_peers() {
+        let p = parse_torznab_xml(PEERS_ONLY).expect("parse");
         assert_eq!(p.items.len(), 1);
         let item = p.items.into_iter().next().unwrap();
         assert_eq!(item.grabs, Some(12));
-        let sr = item.into_search_result("memphis");
+        let sr = item.into_search_result("idx");
         assert_eq!(sr.seeders, Some(5));
         assert_eq!(sr.leechers, Some(3), "derived from peers - seeders");
-        assert_eq!(sr.tmdb_id, Some(21028), "extracted from <comments>");
         assert_eq!(sr.year, Some(1980));
     }
 
@@ -1607,7 +1533,7 @@ pub(crate) mod tests {
             freeleech: false,
             grabs: Some(12),
         };
-        let d = cached_to_details("memphis", "memphis-10163", synopsis);
+        let d = cached_to_details("idx", "idx-10163", synopsis);
         assert_eq!(
             d.description.as_deref(),
             Some("Trois jeunes filles partent a la conquete.")
