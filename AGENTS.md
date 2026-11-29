@@ -204,7 +204,7 @@ featured carousel built from JSON).
 ### Releasing a new TV APK
 
 The TV APK is self-hosted at `https://synthe.se/app-release.apk`
-(Caddy on yuki, files in `/var/www/iris`; `https://uplg.xyz/app-release.*`
+(a static file host; `https://uplg.xyz/app-release.*`
 301s there because shipped builds still point at uplg.xyz) and the
 in-app updater (`AppUpdater`) pulls it on demand. Release = `just apk`
 then `just apk-push`: the recipe uploads the APK and writes the sidecar
