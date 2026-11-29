@@ -242,20 +242,38 @@ Reboot once to verify. The unit comes up before any login because
 
 ## 7. Updates
 
+Two ways, same image.
+
+**Build elsewhere, ship the image**: the box compiles nothing.
+
+```bash
+just deploy <ssh-host>   # deploy/ship.sh: cross-build linux/amd64, docker save | load, compose up
+```
+
+`deploy/ship.sh` refuses a dirty tree, tags the image with the commit, sends
+it over ssh, writes `docker-compose.yml` and the `remote.yml` override (the
+image tag, no build) next to the box's own `.env` and `config/`, restarts the
+service and waits for `/api/health`. The image that was running stays on the
+box as the way back. The Dockerfile's builder stages run on the build
+machine's architecture and cross-compile, so an Apple Silicon Mac builds the
+amd64 image without emulating the compiler.
+
+**Build on the box**, from a checkout:
+
 ```bash
 cd /srv/iris
 git pull
-make deploy   # rebuilds iris:dev, stamps the build with the commit
+just deploy-here       # docker compose up -d --build, stamped with the commit
 ```
 
-`make deploy` injects `IRIS_WEB_BUILD_ID=$(git rev-parse --short HEAD)` as a
-Docker build arg. The web build bakes it into SvelteKit's version **and**
-writes it to `_app/version.json` (served `no-cache`), so browser tabs already
-open on the old bundle poll it, see the mismatch, and reload at the next
-navigation or when the tab is seen again (never while typing). `.git` is excluded from the Docker build context, so Vite
-can't read the sha itself — it has to come from the host like this.
+Both stamp the web build with the commit (`IRIS_WEB_BUILD_ID`). The web build
+bakes it into SvelteKit's version **and** writes it to `_app/version.json`
+(served `no-cache`), so browser tabs already open on the old bundle poll it,
+see the mismatch, and reload at the next navigation or when the tab is seen
+again (never while typing). `.git` is excluded from the Docker build context,
+so Vite can't read the sha itself: it has to come from the host.
 
-No `make`? The raw equivalent is:
+No `just`? The raw equivalent of the second way is:
 
 ```bash
 IRIS_WEB_BUILD_ID=$(git rev-parse --short HEAD) docker compose up -d --build
@@ -268,8 +286,8 @@ reload banner still fires; you just don't get the readable commit in the id.
 Migrations apply automatically on container start. Worst case (failed
 migration), the container exits and the previous version stays in the
 image cache — `docker compose down && docker compose up -d` rolls
-forward, never back. To roll back an image, pin a previous git SHA and
-rebuild.
+forward, never back. To roll back an image, point `remote.yml` at the
+previous tag (or pin a previous git SHA and rebuild).
 
 The Android TV app is independent: its release APK is sideloaded
 manually (Downloader, ADB sideload, etc.). Rebuilding the server doesn't

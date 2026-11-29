@@ -1,0 +1,6 @@
+# The root docker-compose.yml with the image deploy/ship.sh sent instead of a
+# local build. The host's own .env and config/ sit next to it and are never
+# sent from the build machine.
+services:
+  iris:
+    image: iris:${IRIS_TAG:-local}

@@ -1,10 +1,10 @@
 # Iris — task runner (just). Run `just` to list recipes.
 #
-# `just deploy` rebuilds + restarts, stamping the web bundle with the current
+# `just deploy` and `just deploy-here` stamp the web bundle with the current
 # git commit so already-open browser tabs detect the redeploy and reload at
 # the next navigation (SvelteKit's `version`, web/vite.config.ts). `.git` is excluded from the
 # Docker build context, so Vite CANNOT read the sha inside the build — it must
-# be injected from the host. That's the whole point of the stamping; plain
+# be injected from the host (`deploy/ship.sh` passes it as a build arg). Plain
 # `docker compose up -d --build` still works (falls back to a build timestamp).
 
 # Stamp the web bundle with the short commit (empty outside a git checkout).
@@ -14,8 +14,12 @@ export IRIS_WEB_BUILD_ID := `git rev-parse --short HEAD 2>/dev/null || true`
 default:
     @just --list
 
-# Rebuild + restart (build-id stamped); extra flags pass through.
-deploy *ARGS:
+# Deploy to a host over ssh (IRIS_DEPLOY_HOST): the image is cross-built here and shipped, the host compiles nothing.
+deploy host=env("IRIS_DEPLOY_HOST", ""):
+    deploy/ship.sh {{ host }}
+
+# Rebuild + restart on this machine (build-id stamped); extra flags pass through.
+deploy-here *ARGS:
     docker compose {{ ARGS }} up -d --build
 
 # Local docker deploy (no proxy profile), build-id stamped.

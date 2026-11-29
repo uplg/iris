@@ -19,7 +19,7 @@ services:
       # Always bind to all interfaces inside the container so the port forward works,
       # regardless of what config.toml says.
       IRIS_SERVER__BIND: "0.0.0.0:8080"
-      # Serve the bundled React build alongside the API.
+      # Serve the bundled web build alongside the API.
       IRIS_SERVER__WEB_DIST: "/srv/iris/web"
       # Public URL — used as the JWT issuer claim. Should be the URL your
       # users actually hit (your reverse proxy's hostname). Pulled
