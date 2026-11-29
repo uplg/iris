@@ -9,19 +9,9 @@ base_url = "https://c411.org"
 api_key_env = "C411_API_KEY"
 origin = "fr"
 
-# TheOldSchool — UNIT3D tracker, consumed via the native UNIT3D
-# JSON:API (UNIT3D doesn't ship Torznab). Generate an API key in
-# your account settings → API Tokens.
-[[providers]]
-id = "tos"
-kind = "unit3d"
-enabled = false
-base_url = "https://theoldschool.cc"
-api_key_env = "TOS_API_KEY"
-origin = "fr"
-
-# SeedPool — UNIT3D tracker, same native JSON:API as TOS. Generate an
-# API key in your account settings → API Tokens.
+# SeedPool — UNIT3D tracker, consumed via the native UNIT3D JSON:API
+# (UNIT3D doesn't ship Torznab). Generate an API key in your account
+# settings → API Tokens.
 [[providers]]
 id = "seedpool"
 kind = "unit3d"
@@ -55,19 +45,6 @@ api_key_env = "GEMINI_API_KEY"
 movie_category_ids = [1, 7, 13]
 tv_category_ids = [2, 6, 14, 15]
 
-# HD-Torrents — English private HD tracker, no API at all: cookie
-# session (login.php) + HTML scraping of torrents.php. Credentials are
-# the site login itself, not an API key. Releases carry no language
-# tag, same convention as Seedpool → default to English.
-[[providers]]
-id = "hdt"
-kind = "hdtorrents"
-enabled = true
-base_url = "https://hd-torrents.org"
-username_env = "HDT_USERNAME"
-password_env = "HDT_PASSWORD"
-default_language = "english"
-
 # TorrentLeech — English private tracker (0DAY/GENERAL), no Torznab:
 # search rides the SPA's JSON browse endpoint behind a cookie session
 # (site username/password), downloads ride the per-user RSS key
@@ -96,29 +73,6 @@ rss_key_env = "TL_RSS_KEY"
 # alt_2fa_token_env = "TL_2FA_TOKEN"  # only when the account has 2FA enabled
 default_language = "english"
 
-# TR4KER — francophone tracker exposing a clean generic Torznab 1.3 API
-# (caps, search/movie/tvsearch with season/ep, torznab:attr metadata,
-# apikey-signed download links returning real bencoded .torrent files).
-# `kind = "tr4ker"` composes the generic Torznab provider with a custom
-# `details()` on the SPA's JSON `/api/torrents/{slug}` endpoint (rich HTML
-# release page). Auth is the same key sent both as the spec `apikey=`
-# query param and as the `X-Api-Key` header (the REST detail route only
-# honors the header).
-# `api_path = "/api/"` (trailing slash) skips the nginx 301 `/api` → `/api/`
-# round-trip on every request. Parent categories include their subcats
-# (cat=2000 returns 2040 items), so the provider's default 2000/5000
-# buckets are correct. Releases are explicitly tagged (MULTi/VFF/VOSTFR)
-# so no `default_language` hint is needed.
-[[providers]]
-id = "tr4ker"
-kind = "tr4ker"
-enabled = true
-base_url = "https://tr4ker.net"
-api_path = "/api/"
-api_key_env = "TR4KER_API_KEY"
-api_key_header = "X-Api-Key"
-origin = "fr"
-
 # YggReborn — francophone tracker exposing clean generic Torznab 1.3
 # (caps, search/tvsearch with season/ep, torznab:attr seeders/peers/size,
 # token-signed download links returning real bencoded .torrent files,
@@ -136,27 +90,6 @@ kind = "torznab"
 enabled = true
 base_url = "https://api.yggreborn.org"
 api_key_env = "YGGREBORN_API_KEY"
-origin = "fr"
-
-# Memphis — young francophone tracker with a partial generic Torznab:
-# t=search / t=movie honor `q` (case-insensitive, separator-normalized
-# substring over release names, cat filter respected) but t=tvsearch
-# returns 0 hits whenever `q` is present and ignores season/ep —
-# hence `tvsearch_q = false`, which routes TV queries through t=search
-# with the raw SxxExx query (verified to match at episode level).
-# t=tvsearch without q works and serves the latest/browse path.
-# guid = "memphis-<id>" (stable), download links are apikey-signed and
-# return real bencoded .torrent files. Standard 2000/5000 buckets.
-# supportedParams has no limit/offset → pagination past page 1 may
-# repeat items; harmless (clients dedup on provider_id:external_id).
-[[providers]]
-id = "memphis"
-kind = "torznab"
-enabled = true
-base_url = "https://memphis.fit"
-api_path = "/api/torznab"
-api_key_env = "MEMPHIS_API_KEY"
-tvsearch_q = false
 origin = "fr"
 
 # AstraTorrent — francophone general tracker (100 % freeleech), Torznab at
@@ -223,6 +156,60 @@ api_key_env = "V3X_API_KEY"
 username_env = "V3X_USER"
 password_env = "V3X_PASSWORD"
 origin = "fr"
+
+# ZXX CLUB — francophone general tracker, Torznab at /api/torznab.
+# t=search / t=movie / t=tvsearch honor `q` (separator-normalized, accents
+# kept), tvsearch honors season/ep, limit/offset page up to 100. Custom
+# subcats (1000xx) sit under the standard 2000/5000 parents, so the default
+# buckets apply. `kind = "zxx"` composes the generic Torznab provider and
+# rebuilds the download link (`?t=get&id=N`) from the guid
+# (`zxx:<id>:<infohash>`), so a grab survives a restart. The key opens the
+# Torznab endpoint only: the release pages need a site login behind a
+# Turnstile challenge, so details are the feed's (date, size, peers).
+# Releases are tagged (MULTi/VFF/FRENCH) so no `default_language`.
+[[providers]]
+id = "zxx"
+kind = "zxx"
+enabled = true
+base_url = "https://zxxclub.com"
+api_path = "/api/torznab"
+api_key_env = "ZXX_API_KEY"
+origin = "fr"
+
+# AvistaZ (Asian films and series) and CinemaZ (world and arthouse cinema) —
+# one network, one codebase, `kind = "avistaz"` for both. No Torznab: the
+# JSON API built for Jackett (`/api/v1/jackett`), behind a bearer token
+# obtained with the site username, password and PID (profile page). The
+# network allows one API call every 6 s and answers 429 past it, so the
+# provider spaces its calls itself: a search queued behind another waits its
+# turn, and may run out of the 8 s search budget. There is no detail
+# endpoint: details are the search row (audio and subtitle languages,
+# quality, files, snatches), and a grab needs the row's signed link, so a
+# search-result grab after a restart asks for a fresh search.
+# Releases carry no language tag; the row's audio list gives the badge when
+# it is French, English or several languages, hence no `default_language`.
+# Hit-and-run rule: seed 72 h plus 2 h per GB (longer over 50 GB).
+# The API is closed below the Member rank ("Only member rank and above can
+# use API", a 401 at login; 7 days, 5 GB seeded, ratio 1.0): until the
+# accounts get there, both are switched off from Admin, not here, since a
+# provider disabled in this file cannot be turned on from Admin.
+[[providers]]
+id = "avistaz"
+kind = "avistaz"
+enabled = true
+base_url = "https://avistaz.to"
+username_env = "AVISTAZ_USERNAME"
+password_env = "AVISTAZ_PASSWORD"
+pid_env = "AVISTAZ_PID"
+
+[[providers]]
+id = "cinemaz"
+kind = "avistaz"
+enabled = true
+base_url = "https://cinemaz.to"
+username_env = "CINEMAZ_USERNAME"
+password_env = "CINEMAZ_PASSWORD"
+pid_env = "CINEMAZ_PID"
 
 # nyaa.si — public anime tracker. No API key, no account: the whole
 # catalogue is a public RSS feed.

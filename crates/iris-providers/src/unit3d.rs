@@ -16,11 +16,11 @@
 //! Config:
 //! ```toml
 //! [[providers]]
-//! id = "tos"
+//! id = "seedpool"
 //! kind = "unit3d"
 //! enabled = true
-//! base_url = "https://theoldschool.cc"
-//! api_key_env = "TOS_API_KEY"
+//! base_url = "https://seedpool.org"
+//! api_key_env = "SEEDPOOL_API_KEY"
 //! # optional:
 //! # api_path = "/api"
 //! # user_agent = "…"

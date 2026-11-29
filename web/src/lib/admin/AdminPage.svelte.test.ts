@@ -253,7 +253,7 @@ describe('admin page', () => {
 		await expect
 			.element(
 				list
-					.getByText(/^On · tr4ker · Last search .*: failed after 8\.0 s: provider error: timed out after 8s$/)
+					.getByText(/^On · zxx · Last search .*: failed after 8\.0 s: provider error: timed out after 8s$/)
 					.or(list.getByText(/^On · Last search .*: failed after 8\.0 s/))
 			)
 			.toBeVisible();
@@ -266,25 +266,25 @@ describe('admin page', () => {
 
 	it('turns a tracker off: the row changes once the server says so', async () => {
 		const answer = deferred();
-		const api = household({ 'PUT /admin/providers/tr4ker': () => answer.promise });
+		const api = household({ 'PUT /admin/providers/zxx': () => answer.promise });
 		at('/admin?view=system');
 		await render(AdminHarness);
-		const tr4ker = region('Trackers').getByRole('switch', { name: 'tr4ker' });
-		await expect.element(tr4ker).toBeChecked();
-		await tr4ker.click();
-		await expect.poll(() => api.sent('PUT', '/admin/providers/tr4ker')[0]?.body).toEqual({ enabled: false });
-		await expect.element(tr4ker).toHaveAttribute('aria-busy', 'true');
-		await expect.element(tr4ker).toBeChecked();
+		const zxx = region('Trackers').getByRole('switch', { name: 'zxx' });
+		await expect.element(zxx).toBeChecked();
+		await zxx.click();
+		await expect.poll(() => api.sent('PUT', '/admin/providers/zxx')[0]?.body).toEqual({ enabled: false });
+		await expect.element(zxx).toHaveAttribute('aria-busy', 'true');
+		await expect.element(zxx).toBeChecked();
 
 		const off = structuredClone(trackers);
 		off[4].enabled = false;
 		api.routes['GET /admin/providers'] = off;
 		answer.resolve(off[4]);
-		await expect.element(tr4ker).not.toBeChecked();
+		await expect.element(zxx).not.toBeChecked();
 		await expect
 			.element(
 				region('Trackers')
-					.getByText('Off · searches skip it · tr4ker')
+					.getByText('Off · searches skip it · zxx')
 					.or(region('Trackers').getByText(/^Off · searches skip it$/))
 			)
 			.toBeVisible();

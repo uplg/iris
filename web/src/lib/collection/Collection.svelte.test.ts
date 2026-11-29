@@ -463,7 +463,7 @@ describe('Collection', () => {
 			watched: false,
 			language: 'english',
 			release_name: 'Severance.S02E06.1080p.WEB.H265-GONE',
-			source_provider: 'tr4ker',
+			source_provider: 'zxx',
 			source_external_id: '6',
 			total_size_bytes: 1_000_000_000,
 			quality: '1080p'

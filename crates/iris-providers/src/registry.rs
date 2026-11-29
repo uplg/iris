@@ -19,7 +19,7 @@ use crate::SearchProvider;
 const SEARCH_DEADLINE: std::time::Duration = std::time::Duration::from_secs(8);
 
 /// Per-provider cap on concurrent searches. Search-as-you-type bursts a
-/// dozen fan-outs within seconds; a slow scraping tracker (hdtorrents)
+/// dozen fan-outs within seconds; a slow scraping tracker (torrentleech)
 /// then sees them all in parallel and starts answering 429. Two in
 /// flight is plenty for one household — the excess queues inside the
 /// search deadline and expires without ever hitting the tracker.
@@ -687,15 +687,15 @@ fn counts_as_timeout(budget: std::time::Duration) -> bool {
 pub fn build_provider(entry: &ProviderEntry) -> Result<Arc<dyn SearchProvider>> {
     match entry.kind.as_str() {
         "torznab" => Ok(crate::torznab::TorznabProvider::from_config(entry)?),
+        "avistaz" => Ok(crate::avistaz::Avistaz::from_config(entry)?),
         "astratorrent" => Ok(crate::astratorrent::AstraTorrent::from_config(entry)?),
         "draupnirr" => Ok(crate::draupnirr::Draupnirr::from_config(entry)?),
-        "tr4ker" => Ok(crate::tr4ker::Tr4ker::from_config(entry)?),
         "unit3d" => Ok(crate::unit3d::Unit3dProvider::from_config(entry)?),
         "c411" => Ok(crate::c411::C411::from_config(entry)?),
-        "hdtorrents" => Ok(crate::hdtorrents::HdTorrents::from_config(entry)?),
         "nyaa" => Ok(crate::nyaa::NyaaProvider::from_config(entry)?),
         "torrentleech" => Ok(crate::torrentleech::TorrentLeech::from_config(entry)?),
         "v3x" => Ok(crate::v3x::V3x::from_config(entry)?),
+        "zxx" => Ok(crate::zxx::Zxx::from_config(entry)?),
         other => Err(Error::Provider(format!(
             "unknown provider kind: {other} (provider id: {})",
             entry.id
@@ -1025,7 +1025,7 @@ mod policy_tests {
 
     #[test]
     fn leech_slots_is_opt_in() {
-        let plain = entry("id = \"tos\"\nkind = \"unit3d\"\n");
+        let plain = entry("id = \"gemini\"\nkind = \"unit3d\"\n");
         assert_eq!(policy_of(&plain).leech_slots, None);
 
         let capped = entry("id = \"seedpool\"\nkind = \"unit3d\"\nleech_slots = 1\n");

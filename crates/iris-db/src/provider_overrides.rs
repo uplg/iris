@@ -43,13 +43,13 @@ mod tests {
     async fn the_last_write_wins() {
         let pool = migrated_pool().await;
         let admin = make_user(&pool).await;
-        super::set(&pool, "tr4ker", false, admin).await.unwrap();
+        super::set(&pool, "zxx", false, admin).await.unwrap();
         super::set(&pool, "c411", true, admin).await.unwrap();
-        super::set(&pool, "tr4ker", true, admin).await.unwrap();
-        super::set(&pool, "tr4ker", false, admin).await.unwrap();
+        super::set(&pool, "zxx", true, admin).await.unwrap();
+        super::set(&pool, "zxx", false, admin).await.unwrap();
         assert_eq!(
             super::list(&pool).await.unwrap(),
-            [("c411".to_string(), true), ("tr4ker".to_string(), false)]
+            [("c411".to_string(), true), ("zxx".to_string(), false)]
         );
     }
 }

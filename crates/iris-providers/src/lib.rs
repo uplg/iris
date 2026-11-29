@@ -11,19 +11,19 @@
 //! reimplementing the wire format (see [`c411`] for an example).
 
 pub mod astratorrent;
+pub mod avistaz;
 pub mod c411;
 mod cache;
 pub mod draupnirr;
-pub mod hdtorrents;
 mod login_gate;
 pub mod nyaa;
 pub mod registry;
 pub mod tls;
 pub mod torrentleech;
 pub mod torznab;
-pub mod tr4ker;
 pub mod unit3d;
 pub mod v3x;
+pub mod zxx;
 
 mod util;
 
