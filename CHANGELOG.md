@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- `just rehearsal-fetch` / `just rehearsal` (the local copy of production).
+
 ## [1.7.2] - 2026-11-29
 
 ### Changed

@@ -71,11 +71,6 @@ and build) plus the release APK.
 `cd web && bun run e2e` runs the playback bench: Chrome, Firefox and
 WebKit against a real server and generated clips.
 
-`just rehearsal-fetch` copies the production database (consistently,
-while it runs) and `just rehearsal <copy>` serves it locally with no
-torrent state, so nothing announces to a tracker: the place to try a
-release on real data before deploying it.
-
 ### The Android TV app
 
 Open `android-tv/` in Android Studio, or `just apk` (it generates the
