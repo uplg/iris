@@ -30,8 +30,6 @@ export interface BenchState {
 	email: string;
 	password: string;
 	infohash: Record<ClipKey, string>;
-	/** The live channel's path (`/live/fr/<id>`), null when the live source did not come up. */
-	livePath: string | null;
 	/** The Iris libav.js variant (AC-3 / E-AC-3) is in the build: the E-AC-3 cases can run. */
 	libavIris: boolean;
 	/** Where the player looks for it (`/libavjs/libav-<version>-iris.wasm.mjs`), built or not. */

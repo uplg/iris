@@ -2,8 +2,6 @@ package studio.kahn.iris.tv.ui.nav
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import studio.kahn.iris.tv.ui.screens.live.LogoTone
-import studio.kahn.iris.tv.ui.screens.live.toneOf
 import studio.kahn.iris.tv.ui.theme.IrisColor
 
 /** Words over a still, on their [plate]: a mean tells nothing of a busy picture, no ink alone reads on it. */
@@ -25,16 +23,24 @@ class HeaderBackdrop(private val cells: List<Double?>) {
         val seen = cells.subList(first, last + 1).filterNotNull()
         val mean = if (seen.isEmpty()) return null else seen.average()
         if (mean < NEAR_GROUND) return null
-        return if (toneOf(mean) == LogoTone.Dark) {
-            HeaderInk(LogoTone.Dark.plate, IrisColor.artInk.copy(alpha = LIGHT_PLATE_ALPHA))
+        return if (darkReadsBetter(mean)) {
+            HeaderInk(IrisColor.stage, IrisColor.artInk.copy(alpha = LIGHT_PLATE_ALPHA))
         } else {
-            HeaderInk(LogoTone.Light.plate, IrisColor.stage.copy(alpha = DARK_PLATE_ALPHA))
+            HeaderInk(IrisColor.artInk, IrisColor.stage.copy(alpha = DARK_PLATE_ALPHA))
         }
     }
 }
 
 /** Below this a still reads as the ground: the usual words hold, and two tabs side by side stay alike. */
 private const val NEAR_GROUND = 0.04
+
+/** Relative luminance of [IrisColor.artInk] and [IrisColor.stage]. */
+private const val LIGHT_INK = 0.92
+private const val DARK_INK = 0.012
+
+/** Dark words contrast more (WCAG) than light ones with a mean relative luminance (0..1). */
+private fun darkReadsBetter(mean: Double): Boolean =
+    (LIGHT_INK + 0.05) / (mean + 0.05) < (mean + 0.05) / (DARK_INK + 0.05)
 
 private const val LIGHT_PLATE_ALPHA = 0.85f
 private const val DARK_PLATE_ALPHA = 0.75f

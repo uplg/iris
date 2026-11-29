@@ -165,13 +165,6 @@ fun buildPlayer(
     context: Context,
     mediaOkHttp: OkHttpClient,
     userAgent: String = "iris-tv/${BuildConfig.VERSION_NAME} (Media3)",
-    /** Rank software MediaCodec decoders above hardware ones. Live-TV rescue
-     *  mode: some IPTV restreams are interlaced + reference-frame-corrupt
-     *  H.264 (M6 notably) that a box's HARDWARE decoder swallows without ever
-     *  producing a frame — an eternal silent BUFFERING with no error — while
-     *  software decoders power through like browsers do. Costs CPU, so only
-     *  the live player flips it, and only after a hardware attempt stalled. */
-    preferSoftwareVideo: Boolean = false,
     /** Rank the PLATFORM video decoders above the bundled dav1d extension
      *  for this playback. Set by `WatchScreen` when the probed stream is
      *  AV1 the device's silicon can genuinely decode (8-bit on any AV1
@@ -179,7 +172,7 @@ fun buildPlayer(
      *  CPU box like the Chromecast HD (S805X2, 4×A35) drops frames
      *  dav1d-decoding 1080p AV1 its hardware chews through. Defaults to
      *  false: non-AV1 formats are hardware-decoded either way (dav1d only
-     *  claims AV1), so callers without a probe (live TV) lose nothing. */
+     *  claims AV1), so callers without a probe lose nothing. */
     preferPlatformAv1: Boolean = false,
     /** Where this player notes the text tracks it unflagged (its track menu reads it). */
     forcedText: ForcedTextTracks = ForcedTextTracks(),
@@ -267,17 +260,6 @@ fun buildPlayer(
     }
         .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
         .setEnableDecoderFallback(true)
-        .apply {
-            // See the `preferSoftwareVideo` doc above. PREFER_SOFTWARE ranks
-            // software codecs first for every MediaCodec renderer; audio is
-            // unaffected in practice (the ffmpeg extension already outranks
-            // MediaCodec audio via EXTENSION_RENDERER_MODE_PREFER).
-            if (preferSoftwareVideo) {
-                setMediaCodecSelector(
-                    androidx.media3.exoplayer.mediacodec.MediaCodecSelector.PREFER_SOFTWARE,
-                )
-            }
-        }
 
     return ExoPlayer.Builder(context)
         .setRenderersFactory(renderersFactory)

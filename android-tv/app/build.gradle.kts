@@ -25,14 +25,14 @@ plugins {
 
 android {
     namespace = "studio.kahn.iris.tv"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "studio.kahn.iris.tv"
         minSdk = 24           // navigation 2.10 floor; no Android TV box is left on 6.0
         targetSdk = 37
-        versionCode = 40
-        versionName = "1.7.1"
+        versionCode = 41
+        versionName = "1.7.2"
         // Build stamp surfaced in Settings: versionName/versionCode stay equal
         // across pre-release iterations, so without this there's no way to tell
         // WHICH build actually runs on the device. Via BuildStampSource — see
@@ -258,7 +258,6 @@ dependencies {
     // the OkHttp network module to share our auth-aware client.
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
-    implementation(libs.coil.svg)
 
     // TV Channels (Library / Continue Watching rows on the Android TV home).
     implementation(libs.tvprovider)

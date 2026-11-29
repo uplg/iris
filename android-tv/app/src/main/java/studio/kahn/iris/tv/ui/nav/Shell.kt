@@ -41,7 +41,6 @@ fun TopTab.route(): Any = when (this) {
     TopTab.Search -> Routes.Search()
     TopTab.Discover -> Routes.Discover
     TopTab.Library -> Routes.Library
-    TopTab.LiveTv -> Routes.LiveTv
 }
 
 /**

@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-11-29
+
+### Changed
+
+- **Dependencies**: Rust 1.100.1, clap 4.6.10, sha2 0.11.2, toml 1.2.3;
+  SvelteKit 3.4.1, Svelte 5.59.2, Vite 8.4, Vitest 5.1.2, mediabunny 1.66.5;
+  on the TV, AGP 9.5.3, Gradle 9.9.3, the Compose BOM 2026.11.01 (compiled
+  against Android 37.2, text fields on the state-based API), lifecycle 2.11.1,
+  kotlinx-serialization 1.13.
+
+### Removed
+
+- **Live TV** has moved to SéléoTV and is gone from Iris: the Live TV tab,
+  the channel lists, the guide, the stream proxy and the `[live_tv]` config
+  section. An older TV app still has its Live screen, which now reads from
+  the server that Live TV moved and that the staff gives access.
+- **SéléoTV sharing**: films are no longer shared with SéléoTV from Admin; a
+  film that was shared is cleaned up and deleted like any other again. The
+  `seleo_shares` table is dropped (`share/seleo.json` and `share/posters/` in
+  the data volume are no longer written and can be deleted).
+
 ### Fixed
 
 - **HEVC releases that keep their parameter sets in the stream** (some WEB
@@ -1495,7 +1516,8 @@ inside]` over `[type icons (all/movie/series) | one cycling sort pill
 
 - Initial prototype line (`alpha` … `alpha4`): the first end-to-end Iris builds.
 
-[Unreleased]: https://github.com/uplg/iris/compare/1.7.1...HEAD
+[Unreleased]: https://github.com/uplg/iris/compare/1.7.2...HEAD
+[1.7.2]: https://github.com/uplg/iris/compare/1.7.1...1.7.2
 [1.7.1]: https://github.com/uplg/iris/compare/1.7.0...1.7.1
 [1.7.0]: https://github.com/uplg/iris/compare/1.6.4...1.7.0
 [1.6.4]: https://github.com/uplg/iris/compare/1.6.3...1.6.4

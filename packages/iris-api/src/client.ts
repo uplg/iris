@@ -86,7 +86,7 @@ type RefreshOutcome = { ok: true; user: User } | { ok: false; status: number };
 let inFlightRefresh: Promise<RefreshOutcome> | null = null;
 
 /** Refresh the session for callers OUTSIDE the api client's own request
- *  path (e.g. the live engines' raw mediabunny fetches, which can't ride
+ *  path (e.g. the engines' raw mediabunny fetches, which can't ride
  *  `request()`'s 401-retry). Single-flight with everything else; returns
  *  whether the session is alive again. */
 export async function refreshSessionForFetch(): Promise<boolean> {
@@ -239,9 +239,6 @@ export type ActiveSession = components['schemas']['ActiveSessionView'];
 /** A recent playback row from `/admin/watch-history` (all users). */
 export type WatchHistoryEntry = components['schemas']['WatchHistoryView'];
 
-/** A film on SéléoTV (the household's other app): which file, until when. */
-export type SeleoShare = components['schemas']['SeleoShareView'];
-
 /** One persisted audit-log row — a sensitive action (deletion, password
  *  reset, admin-triggered GC) and who performed it. */
 export type AuditLogEntry = components['schemas']['AuditLogView'];
@@ -263,13 +260,6 @@ export const admin = {
 	providers: () => api.get<ProviderStatus[]>('/admin/providers'),
 	/** Turn a tracker on or off without a restart; answers its new state. */
 	setProviderEnabled: (id: string, enabled: boolean) => api.put<ProviderStatus>(`/admin/providers/${seg(id)}`, { enabled }),
-	/** The films on SéléoTV now, newest share first. */
-	seleoShares: () => api.get<SeleoShare[]>('/admin/seleo/shares'),
-	/** Share a film's file with SéléoTV for `days` (7 by default): from now, or past the end of
-	 *  a running share (never past 60 days from now). */
-	shareWithSeleo: (infohash: string, fileIdx: number, days?: number) =>
-		api.put<SeleoShare>(`/admin/seleo/shares/${seg(infohash)}/${fileIdx}`, { days }),
-	unshareFromSeleo: (infohash: string, fileIdx: number) => api.delete<void>(`/admin/seleo/shares/${seg(infohash)}/${fileIdx}`),
 	activeSessions: () => api.get<ActiveSession[]>('/admin/active-sessions'),
 	/** The household's plays, newest first: one page of them, one person's or one kind's. */
 	watchHistory: (q: WatchHistoryFilter & { limit?: number; offset?: number } = {}) =>
@@ -729,39 +719,4 @@ export const follows = {
 	 *  "Watch next?" modal at episode end. */
 	episodeContext: (infohash: string, file_idx: number) =>
 		api.get<EpisodeContext>(`/me/follows/episode-context?infohash=${encodeURIComponent(infohash)}&file_idx=${file_idx}`)
-};
-
-// Live TV: per-country IPTV channels + now/next guide, played through the
-// backend's signed HLS proxy (see crates/iris-api/src/live_tv).
-
-export type LiveCountry = components['schemas']['LiveCountry'];
-export type LiveCountriesResponse = components['schemas']['LiveCountriesResponse'];
-export type LiveChannel = components['schemas']['LiveChannel'];
-export type LiveChannelsResponse = components['schemas']['LiveChannelsResponse'];
-export type LiveProgramme = components['schemas']['LiveProgramme'];
-export type LiveNowNext = components['schemas']['LiveNowNext'];
-export type LiveEpgNowResponse = components['schemas']['LiveEpgNowResponse'];
-export type LiveSearchResponse = components['schemas']['LiveSearchResponse'];
-export type LiveSearchResult = components['schemas']['LiveSearchResult'];
-
-export const livetv = {
-	countries: () => api.get<LiveCountriesResponse>('/livetv/countries'),
-	/** Cross-country channel search (server-side, diacritics-insensitive). */
-	search: (q: string) => api.get<LiveSearchResponse>(`/livetv/search?q=${encodeURIComponent(q)}`),
-	channels: (country: string) => api.get<LiveChannelsResponse>(`/livetv/${encodeURIComponent(country)}/channels`),
-	epgNow: (country: string) => api.get<LiveEpgNowResponse>(`/livetv/${encodeURIComponent(country)}/epg/now`),
-	/** HLS master playlist for a channel — hand to hls.js / native HLS. */
-	masterUrl: (country: string, channelId: string) =>
-		`/api/livetv/${encodeURIComponent(country)}/channels/${encodeURIComponent(channelId)}/master.m3u8`,
-	/** GET the master playlist for its headers: which source the backend elected, and how
-	 *  many it has (the GET also warms the election server-side). */
-	masterHeaders: async (country: string, channelId: string): Promise<Headers> => {
-		const res = await send('GET', `/livetv/${encodeURIComponent(country)}/channels/${encodeURIComponent(channelId)}/master.m3u8`);
-		if (!res.ok) throw await failure(res);
-		return res.headers;
-	},
-	/** The served stream is unplayable client-side: the backend cools the
-	 *  active source down and elects the next feed. */
-	reportPlaybackError: (country: string, channelId: string) =>
-		api.post<void>(`/livetv/${encodeURIComponent(country)}/channels/${encodeURIComponent(channelId)}/playback-error`)
 };

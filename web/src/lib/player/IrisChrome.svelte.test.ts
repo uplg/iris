@@ -160,13 +160,6 @@ describe('IrisChrome sliders', () => {
 			await expect.element(page.getByRole('button', { name })).toBeInTheDocument();
 		}
 	});
-
-	it('live: no timeline, no skips, the word Live', async () => {
-		await setup({ duration: null }, { live: true });
-		await expect.element(page.getByText('Live', { exact: true })).toBeVisible();
-		expect(page.getByRole('slider', { name: 'Seek' }).query()).toBeNull();
-		expect(page.getByRole('button', { name: 'Back 10 seconds, J' }).query()).toBeNull();
-	});
 });
 
 describe('IrisChrome auto-hide', () => {

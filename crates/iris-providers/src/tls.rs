@@ -25,9 +25,7 @@ pub fn webpki_roots() -> Vec<reqwest::Certificate> {
 
 /// A [`reqwest::ClientBuilder`] whose TLS trust is the bundled Mozilla roots
 /// (image-independent). Callers still add their own user-agent, timeouts,
-/// redirect policy, etc. Use this for EVERY strict outbound client; the only
-/// exception is the Live TV logo fetcher, which deliberately accepts invalid
-/// certs (cosmetic third-party hosts).
+/// redirect policy, etc. Use this for EVERY outbound client.
 pub fn client_builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder().tls_certs_only(webpki_roots())
 }

@@ -23,7 +23,7 @@
 	import type { MediaState } from './media-state.svelte.ts';
 	import ScrubBar from './ScrubBar.svelte';
 	import TrackPanel from './TrackPanel.svelte';
-	import { actionFor, nextSpeed, ownedByControl, shortcutList, type PlayerAction } from './shortcuts.ts';
+	import { actionFor, nextSpeed, ownedByControl, SHORTCUTS, type PlayerAction } from './shortcuts.ts';
 	import { volumeText } from './spoken.ts';
 	import { isFullscreen, PAGE_FULLSCREEN_CHANGE } from './browser.ts';
 
@@ -31,8 +31,6 @@
 		handle: EngineHandle | null;
 		media: MediaState;
 		manifest: Manifest;
-		/** An endless stream: no timeline, no skips, a « Live » label. */
-		live?: boolean;
 		activeSubtitle: SubtitleTrack | null;
 		onSubtitleChange: (track: SubtitleTrack | null) => void;
 		/** Index into `manifest.audio`. */
@@ -58,7 +56,6 @@
 		handle,
 		media,
 		manifest,
-		live = false,
 		activeSubtitle,
 		onSubtitleChange,
 		activeAudioIndex,
@@ -90,7 +87,7 @@
 	const blocked = $derived(media.paused || panel !== 'none' || scrubTo !== null || controlFocused);
 	const visible = $derived(recent || blocked);
 	const hasTracks = $derived(manifest.subtitles.length > 0 || manifest.audio.length > 1);
-	const canSpeed = $derived(!live && !!handle?.videoElement());
+	const canSpeed = $derived(!!handle?.videoElement());
 
 	$effect(() => onVisibleChange?.(visible));
 
@@ -124,7 +121,7 @@
 		refresh();
 	}
 	function seekBy(d: number) {
-		if (!handle || live) return;
+		if (!handle) return;
 		seekTo(handle.currentTime() + d);
 	}
 	function setVolume(v: number) {
@@ -143,7 +140,7 @@
 	}
 	function changeSpeed(step: 1 | -1) {
 		const v = handle?.videoElement();
-		if (!v || live) return;
+		if (!v) return;
 		v.playbackRate = nextSpeed(v.playbackRate, step);
 		refresh();
 		onsay?.(v.playbackRate === 1 ? 'Normal speed' : `Speed ${v.playbackRate}×`);
@@ -196,7 +193,7 @@
 		const onKey = (e: KeyboardEvent) => {
 			wake();
 			if (ownedByControl(e.target, e.key)) return;
-			const a = actionFor(e, live);
+			const a = actionFor(e);
 			if (!a) return;
 			// Escape with nothing open is the browser's (it leaves full screen), except the full
 			// screen kept in the page, which only the player can leave
@@ -366,7 +363,7 @@
 						<button class="ctl" type="button" aria-label="Close" onclick={closePanel}><Icon name="x" /></button>
 					</div>
 					<dl class="keys">
-						{#each shortcutList(live) as s (s.does)}
+						{#each SHORTCUTS as s (s.does)}
 							<div>
 								<dt>
 									{#each s.keys as k (k)}<kbd>{k}</kbd>{/each}
@@ -383,34 +380,26 @@
 		</div>
 
 		<div class="bottom" data-iris-chrome>
-			{#if live}
-				<div class="row live-row">
-					<span class="live"><span class="dot" aria-hidden="true"></span>Live</span>
-				</div>
-			{:else}
-				<div class="row scrub-row">
-					<span class="time" aria-hidden="true">{clock(shownTime)}</span>
-					<ScrubBar
-						duration={media.duration}
-						current={shownTime}
-						buffered={media.buffered}
-						chapters={manifest.chapters}
-						onscrub={(s) => (scrubTo = s)}
-						onseek={(s) => {
-							scrubTo = null;
-							seekTo(s);
-						}}
-						oncancel={() => (scrubTo = null)}
-					/>
-					<span class="time" aria-hidden="true">{remaining !== null ? `−${clock(remaining)}` : '--:--'}</span>
-				</div>
-			{/if}
+			<div class="row scrub-row">
+				<span class="time" aria-hidden="true">{clock(shownTime)}</span>
+				<ScrubBar
+					duration={media.duration}
+					current={shownTime}
+					buffered={media.buffered}
+					chapters={manifest.chapters}
+					onscrub={(s) => (scrubTo = s)}
+					onseek={(s) => {
+						scrubTo = null;
+						seekTo(s);
+					}}
+					oncancel={() => (scrubTo = null)}
+				/>
+				<span class="time" aria-hidden="true">{remaining !== null ? `−${clock(remaining)}` : '--:--'}</span>
+			</div>
 			<div class="row controls">
 				{@render button(playBtn)}
-				{#if !live}
-					{@render button({ label: 'Back 10 seconds', key: 'J', icon: 'rotate-ccw', onclick: () => seekBy(-10) })}
-					{@render button({ label: 'Forward 10 seconds', key: 'L', icon: 'rotate-cw', onclick: () => seekBy(10) })}
-				{/if}
+				{@render button({ label: 'Back 10 seconds', key: 'J', icon: 'rotate-ccw', onclick: () => seekBy(-10) })}
+				{@render button({ label: 'Forward 10 seconds', key: 'L', icon: 'rotate-cw', onclick: () => seekBy(10) })}
 				<div class="volume">
 					{@render button({
 						label: media.muted ? 'Unmute' : 'Mute',
@@ -432,7 +421,7 @@
 				</div>
 				<span class="spacer"></span>
 				{#if canSpeed && media.rate !== 1}<span class="fact">{media.rate}×</span>{/if}
-				{#if nextEpisode && !live}
+				{#if nextEpisode}
 					<button type="button" class="text-btn next" aria-label={nextEpisode.label} onclick={nextEpisode.onPlay}>
 						<Icon name="skip-forward" /><span class="next-label">{nextEpisode.label}</span>
 					</button>
@@ -647,23 +636,6 @@
 		font: var(--t-meta);
 		color: var(--stage-muted);
 		padding-inline: var(--s-2);
-	}
-	.live-row {
-		min-height: var(--control-h-xs);
-	}
-	.live {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--s-2);
-		font: var(--t-label);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-	.dot {
-		width: var(--s-2);
-		height: var(--s-2);
-		border-radius: 50%;
-		background: var(--status-down);
 	}
 	/* panels inside the stage (not portalled: they stay in full screen) */
 	:global(.stage-panel) {

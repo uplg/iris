@@ -50,13 +50,12 @@ import studio.kahn.iris.tv.ui.theme.IrisSize
 import studio.kahn.iris.tv.ui.theme.IrisSpace
 import studio.kahn.iris.tv.ui.theme.IrisType
 
-/** The five top-level destinations, in header order, with their visible names. */
+/** The four top-level destinations, in header order, with their visible names. */
 enum class TopTab(val label: String) {
     Home("Home"),
     Search("Search"),
     Discover("Discover"),
     Library("Library"),
-    LiveTv("Live TV"),
 }
 
 /**
@@ -126,7 +125,7 @@ fun NavTab(
 
 /**
  * The page header of every top-level screen (TV.dc.html): the wordmark, the
- * five [TopTab]s, then the account (avatar initial + name). Place it at the
+ * four [TopTab]s, then the account (avatar initial + name). Place it at the
  * top of the safe area; the boards leave a 20 dp gap below it.
  *
  * Entering the header with the D-pad lands on the [current] tab

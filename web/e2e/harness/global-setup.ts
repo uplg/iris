@@ -1,7 +1,7 @@
 // Brings the bench up once for the whole run: the fixtures, a fresh web build, the backend on a
 // throwaway data dir with the fixtures grabbed through a local Torznab indexer (their payload is
-// already in the download dir, so librqbit's recheck finishes them with no peer), and a looping
-// live HLS channel. Returns the teardown. Set IRIS_E2E_KEEP=1 to keep the temp dir and its log;
+// already in the download dir, so librqbit's recheck finishes them with no peer). Returns the
+// teardown. Set IRIS_E2E_KEEP=1 to keep the temp dir and its log;
 // `bun e2e/harness/serve.ts` keeps a bench up, which runs with IRIS_E2E_REUSE=1 then use.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -80,7 +80,7 @@ class Api {
 	}
 }
 
-function configToml(o: { port: number; dataDir: string; downloads: string; providers: string; webDist: string; iptv: string }): string {
+function configToml(o: { port: number; dataDir: string; downloads: string; providers: string; webDist: string }): string {
 	return `providers_file = "${o.providers}"
 
 [server]
@@ -103,19 +103,6 @@ invitation_ttl_secs = 604800
 [auth.bootstrap_admin]
 email = "${EMAIL}"
 password = "${PASSWORD}"
-
-[live_tv]
-default_country = "fr"
-playlist_url_template = "${o.iptv}/{code}.m3u"
-countries_url = "${o.iptv}/countries.json"
-streams_url = "${o.iptv}/streams.json"
-channels_url = "${o.iptv}/channels.json"
-extra_playlists = {}
-epg_urls = {}
-vavoo_enabled = false
-
-[live_tv.tuner]
-enabled = false
 `;
 }
 
@@ -154,8 +141,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 	const tmp = mkdtempSync(join(tmpdir(), 'iris-e2e-'));
 	const dataDir = join(tmp, 'data');
 	const downloads = join(tmp, 'downloads');
-	const liveDir = join(tmp, 'live');
-	for (const d of [dataDir, downloads, liveDir]) mkdirSync(d, { recursive: true });
+	for (const d of [dataDir, downloads]) mkdirSync(d, { recursive: true });
 
 	const releases: IndexedRelease[] = [];
 	const infohash = {} as Record<ClipKey, string>;
@@ -167,50 +153,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 		infohash[key] = torrent.infohash;
 	}
 
-	const indexer = await startIndexer(releases, liveDir);
-
-	// the live channel: the loop re-encoded forever (continuous timestamps), a sliding window
-	// with program date-times like a broadcaster's
-	const ffmpegLog = openSync(join(tmp, 'ffmpeg-live.log'), 'w');
-	children.push(
-		spawn(
-			'ffmpeg',
-			[
-				'-hide_banner',
-				'-loglevel',
-				'warning',
-				'-re',
-				'-stream_loop',
-				'-1',
-				'-i',
-				join(media, 'live-loop.ts'),
-				'-c:v',
-				'libx264',
-				'-preset',
-				'ultrafast',
-				'-g',
-				'48',
-				'-keyint_min',
-				'48',
-				'-sc_threshold',
-				'0',
-				'-c:a',
-				'aac',
-				'-b:a',
-				'128k',
-				'-f',
-				'hls',
-				'-hls_time',
-				'2',
-				'-hls_list_size',
-				'8',
-				'-hls_flags',
-				'delete_segments+program_date_time+independent_segments',
-				join(liveDir, 'index.m3u8')
-			],
-			{ stdio: ['ignore', ffmpegLog, ffmpegLog] }
-		)
-	);
+	const indexer = await startIndexer(releases);
 
 	const port = BENCH_PORT;
 	await assertFree(port);
@@ -220,7 +163,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 		`[[providers]]\nid = "bench"\nkind = "torznab"\nenabled = true\nbase_url = "${indexer.base}"\napi_key = "bench"\ndefault_language = "english"\n`
 	);
 	const config = join(tmp, 'config.toml');
-	writeFileSync(config, configToml({ port, dataDir, downloads, providers, webDist: join(web, 'build'), iptv: `${indexer.base}/iptv` }));
+	writeFileSync(config, configToml({ port, dataDir, downloads, providers, webDist: join(web, 'build') }));
 
 	const log = openSync(join(tmp, 'iris.log'), 'w');
 	const backend = spawn(bin, ['--config', config], {
@@ -252,21 +195,11 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 		});
 	}
 
-	let livePath: string | null = null;
-	try {
-		await until('the live playlist', 30_000, async () => (existsSync(join(liveDir, 'index.m3u8')) ? true : undefined));
-		const ch = await api.json<{ channels: { id: string; name: string }[] }>('GET', '/api/livetv/fr/channels');
-		const live = ch.channels.find((c) => c.name === 'Bench Live');
-		if (live) livePath = `/live/fr/${live.id}`;
-	} catch (e) {
-		console.warn(`[e2e] live channel unavailable: ${String(e)}`);
-	}
-
 	// the name the player asks for: the installed libav.js's own, its `default` build swapped
 	const served = readdirSync(join(web, 'build/libavjs')).find((f) => f.endsWith('-default.wasm.mjs')) ?? '';
 	const libavIrisPath = `/libavjs/${served.replace('-default.', '-iris.')}`;
 	const libavIris = existsSync(join(web, 'build', libavIrisPath));
-	const state: BenchState = { baseUrl: base, email: EMAIL, password: PASSWORD, infohash, livePath, libavIris, libavIrisPath, dataDir: tmp };
+	const state: BenchState = { baseUrl: base, email: EMAIL, password: PASSWORD, infohash, libavIris, libavIrisPath, dataDir: tmp };
 	writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
 	process.env.IRIS_E2E_BASE_URL = base;
 	console.log(`[e2e] backend up at ${base} (data in ${tmp})`);

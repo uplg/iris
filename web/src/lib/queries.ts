@@ -8,7 +8,6 @@ import {
 	follows,
 	friends,
 	library,
-	livetv,
 	me as meApi,
 	metadata,
 	profiles,
@@ -59,11 +58,6 @@ export const KEYS = {
 	playbackPrefsAll: ['playback-prefs'],
 	playbackPrefs: (collectionId: string | null) => ['playback-prefs', collectionId] as const,
 	tmdb: (id: number | null, kind: MediaKind | null) => ['tmdb', id, kind] as const,
-	liveCountries: ['livetv', 'countries'],
-	liveChannels: (country: string) => ['livetv', 'channels', country] as const,
-	liveEpg: (country: string) => ['livetv', 'epg-now', country] as const,
-	liveSearch: (q: string) => ['livetv', 'search', q] as const,
-	liveProbe: (country: string, channelId: string, attempt: number) => ['livetv', 'probe', country, channelId, attempt] as const,
 	searchResults: (q: string, kind: string | null, sort: string | null, title: number | null) => ['search', q, kind, sort, title] as const,
 	searchTitles: (q: string) => ['search-titles', q] as const,
 	searchDetails: (provider: string, id: string) => ['search-details', provider, id] as const,
@@ -81,8 +75,7 @@ export const KEYS = {
 	adminStorage: ['admin', 'storage'],
 	adminRemux: ['admin', 'remux'],
 	adminAudit: (action: string | null, actor: string | null) => ['admin', 'audit-log', action, actor] as const,
-	adminProviders: ['admin', 'providers'],
-	adminSeleo: ['admin', 'seleo-shares']
+	adminProviders: ['admin', 'providers']
 } as const;
 
 /** Live progress: quick while something moves, slow otherwise. */
@@ -148,14 +141,6 @@ export const read = {
 		queryKey: [...KEYS.moodResults, mood, kind],
 		queryFn: () => meApi.moodResults(mood, kind)
 	}),
-	liveCountries: () => ({ queryKey: KEYS.liveCountries, queryFn: () => livetv.countries(), staleTime: DAY }),
-	liveChannels: (country: string) => ({
-		queryKey: KEYS.liveChannels(country),
-		queryFn: () => livetv.channels(country),
-		staleTime: 10 * 60_000
-	}),
-	/** The guide's now and next; each view polls it at its own pace (`refetchInterval`). */
-	liveEpg: (country: string) => ({ queryKey: KEYS.liveEpg(country), queryFn: () => livetv.epgNow(country) }),
 	preferences: () => ({ queryKey: KEYS.preferences, queryFn: meApi.preferences, staleTime: 5 * 60_000 }),
 	genres: () => ({ queryKey: KEYS.genres, queryFn: discover.genres, staleTime: DAY }),
 	languages: () => ({ queryKey: KEYS.languages, queryFn: discover.languages, staleTime: DAY }),

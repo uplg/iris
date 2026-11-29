@@ -23,8 +23,7 @@
 		{ href: '/', label: 'Home', icon: 'house', match: (p) => p === '/' },
 		{ href: '/search', label: 'Search', icon: 'search', match: (p) => p.startsWith('/search') },
 		{ href: '/discover', label: 'Discover', icon: 'compass', match: (p) => p.startsWith('/discover') },
-		{ href: '/library', label: 'Library', icon: 'library', match: (p) => p.startsWith('/library') || p.startsWith('/collection') },
-		{ href: '/live', label: 'Live TV', icon: 'tv', match: (p) => p.startsWith('/live') }
+		{ href: '/library', label: 'Library', icon: 'library', match: (p) => p.startsWith('/library') || p.startsWith('/collection') }
 	];
 	const THEMES: { value: Theme; label: string }[] = [
 		{ value: 'system', label: 'System' },

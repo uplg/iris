@@ -2,7 +2,7 @@
 	// Iris player shell. Picks the engine for the tier (Tier A static, the others imported on
 	// demand), mounts it into a host element created once (so a move into a picture-in-picture
 	// window carries the media element along instead of remounting it), and layers the stage:
-	// overlay subtitles and the chrome. Generic: the watch page and live TV both use it.
+	// overlay subtitles and the chrome.
 	import { mount, unmount, untrack, type Snippet } from 'svelte';
 	import { isWindowsChromium } from '@iris/core/caps';
 	import type { EngineHandle } from '@iris/core/engine';
@@ -33,8 +33,6 @@
 	export interface Props {
 		tier: DecodeTier;
 		src: string;
-		/** Live TV: endless, joined at the live edge, no timeline. */
-		live?: boolean;
 		title: string;
 		manifest: Manifest;
 		startPosition: number;
@@ -70,7 +68,6 @@
 	}
 	let props: Props = $props();
 
-	const live = $derived(props.live === true);
 	const media = new MediaState(untrack(() => props.manifest.duration_s ?? null));
 	const pip = new DocumentPip(720, 405);
 	const pipSupported = isDocumentPipSupported();
@@ -110,11 +107,7 @@
 
 	function mountEngine(tier: DecodeTier, src: string): () => void {
 		media.busy = true;
-		const loader = props.mountOverride ? () => Promise.resolve({ mount: props.mountOverride! }) : engineLoader(tier, live);
-		if (!loader) {
-			props.onError(`No engine wired for tier ${tier}`);
-			return () => undefined;
-		}
+		const loader = props.mountOverride ? () => Promise.resolve({ mount: props.mountOverride! }) : engineLoader(tier);
 		let cancelled = false;
 		let mounted: EngineHandle | null = null;
 		let unfollow = () => undefined as void;
@@ -135,11 +128,10 @@
 					streamUrl: src,
 					// the live playhead, not the page's resume point: a remount for a new src (an
 					// outage recovered, a demotion) must not rewind, nor heartbeats clobber the real
-					// position; live joins the edge
-					startPosition: live ? 0 : currentTime > 0 ? currentTime : mountStart,
+					// position
+					startPosition: currentTime > 0 ? currentTime : mountStart,
 					nativeSubs: subs.native,
 					audioTrackIndex: audioIndex,
-					live,
 					// a mount being torn down (a remount, a demotion) speaks no more: its late error
 					// would be charged to the next tier, its late end would mark the file watched
 					onTimeUpdate: (t) => {
@@ -343,7 +335,7 @@
 		const v = props.manifest.video[0];
 		const a = props.manifest.audio[audioIndex] ?? props.manifest.audio[0];
 		return [
-			['tier', `${props.tier}${live ? ' (live)' : ''}`],
+			['tier', props.tier],
 			['source', props.manifest.container],
 			['video', v ? `${v.codec} ${v.codec_string ?? ''} ${v.width ?? '?'}x${v.height ?? '?'}`.trim() : 'none'],
 			['audio', a ? `${a.codec} ${a.codec_string ?? ''} ${a.channels ?? '?'}ch ${a.lang ?? '?'}`.trim() : 'none'],
@@ -361,9 +353,6 @@
 		get manifest() {
 			return props.manifest;
 		},
-		get live() {
-			return live;
-		},
 		get title() {
 			return props.title;
 		},
@@ -377,7 +366,7 @@
 			return audioIndex;
 		},
 		get cueGuard() {
-			return !live && subtitleOverlayKind(activeSubtitle) === 'native' && isWindowsChromium();
+			return subtitleOverlayKind(activeSubtitle) === 'native' && isWindowsChromium();
 		},
 		pip: {
 			supported: pipSupported,

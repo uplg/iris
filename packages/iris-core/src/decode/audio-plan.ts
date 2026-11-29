@@ -1,13 +1,10 @@
 /**
  * How an audio track reaches an fMP4 for MSE: passed through when MSE plays its codec, or
  * decoded (WebCodecs or the registered libav.js decoder) and re-encoded with the browser's
- * `AudioEncoder`. Shared by every engine that muxes for MSE (B, B live, C live, E).
+ * `AudioEncoder`. Shared by every engine that muxes for MSE (B, E).
  */
 
-import { AudioSampleSource, Quality, type InputAudioTrack } from 'mediabunny';
-
-import { ensureLibavAudioDecoderRegistered } from './libav-audio-decoder';
-import { libavCanDecode } from './libav-codecs';
+import { AudioSampleSource, Quality } from 'mediabunny';
 
 /** Codecs MSE plays inside fMP4 without help: passthrough, no re-encode. */
 export const MSE_NATIVE_AUDIO: ReadonlySet<string> = new Set(['aac', 'opus', 'mp3']);
@@ -100,7 +97,7 @@ export async function pickAudioEncoder(srcChannels: number, sampleRate: number):
 }
 
 /** The encoder bitrate for a target codec. */
-export function encoderBitrate(codec: 'aac' | 'opus'): number {
+function encoderBitrate(codec: 'aac' | 'opus'): number {
 	return codec === 'opus' ? 128_000 : 192_000;
 }
 
@@ -114,30 +111,4 @@ export function transcodeSampleSource(choice: { codec: 'aac' | 'opus'; channels:
 		quality: new Quality({ bitrate: encoderBitrate(choice.codec) }),
 		...(choice.channels !== srcChannels ? { transform: { numberOfChannels: choice.channels } } : {})
 	});
-}
-
-export type AudioPlan =
-	| { kind: 'passthrough'; mp4Codec: string }
-	| { kind: 'transcode'; mp4Codec: string; targetCodec: 'aac' | 'opus'; channels: number };
-
-/** The plan for a demuxed track (the live engines read it from the stream, VOD from the
- *  manifest): null when the codec can't be played at all (the caller goes video only). Throws
- *  when the codec is decodable but this browser can't re-encode it. */
-export async function planAudioTrack(track: InputAudioTrack, label: string): Promise<AudioPlan | null> {
-	const codec = await track.getCodec();
-	if (!codec) return null;
-	if (MSE_NATIVE_AUDIO.has(codec)) {
-		const cfg = await track.getDecoderConfig();
-		return { kind: 'passthrough', mp4Codec: cfg?.codec ?? 'mp4a.40.2' };
-	}
-	if (!libavCanDecode(codec)) {
-		console.warn(`[iris-core] ${label}: audio codec ${codec} undecodable — video only`);
-		return null;
-	}
-	ensureLibavAudioDecoderRegistered();
-	const channels = await track.getNumberOfChannels();
-	const sampleRate = await track.getSampleRate();
-	const choice = await pickAudioEncoder(channels, sampleRate);
-	if (!choice) throw new Error(`${label}: cannot re-encode ${codec} in this browser`);
-	return { kind: 'transcode', mp4Codec: choice.mp4Codec, targetCodec: choice.codec, channels: choice.channels };
 }

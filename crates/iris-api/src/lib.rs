@@ -6,7 +6,6 @@ pub mod collections_scheduler;
 pub mod error;
 pub mod fanout;
 pub mod freshness_scheduler;
-pub mod live_tv;
 pub mod maintenance;
 pub mod middleware;
 pub mod observability;
@@ -21,7 +20,6 @@ pub mod rate_limit;
 pub mod reco;
 pub mod routes;
 pub mod seed_stats;
-pub mod seleo;
 pub mod session_cut;
 pub mod simkl;
 pub mod state;
@@ -101,21 +99,16 @@ fn setup_gc(
     };
 
     // Derived state (remux variants, extracted subtitles) doesn't outlive
-    // its source, nor does a SéléoTV share made while it was being evicted.
+    // its source.
     let on_evict = {
         let remuxer = remuxer.clone();
         let subs_dir = routes::torrents::subtitle_cache_dir(cfg);
-        let pool = pool.clone();
-        let share_dir = seleo::share_dir(cfg);
         move |infohash: &str| {
             let remuxer = remuxer.clone();
             let subs_dir = subs_dir.clone();
-            let pool = pool.clone();
-            let share_dir = share_dir.clone();
             let h = infohash.to_string();
             tokio::spawn(async move {
                 routes::torrents::wipe_derived(&remuxer, &subs_dir, &h).await;
-                seleo::forget_torrent(&pool, &share_dir, &h).await;
             });
         }
     };
@@ -225,7 +218,6 @@ fn spawn_background_jobs(
     // on its own.
     collections_scheduler::spawn(pool.clone(), provider_registry);
     maintenance::spawn(pool.clone());
-    seleo::spawn(pool.clone(), seleo::share_dir(app_state.cfg()));
 
     // Discovery freshness scheduler: the tracker RSS rolling window. Polls
     // each provider's latest-releases feed one (provider × kind) slice per
@@ -263,14 +255,6 @@ fn spawn_background_jobs(
         app_state.engine().clone(),
         app_state.providers().clone(),
     );
-
-    // Live TV: keep lazily-loaded country playlists + programme guides
-    // fresh. Countries load on first client access; this loop only
-    // re-fetches what's already resident, keeping the previous snapshot on
-    // failure.
-    if let Some(live_tv) = app_state.live_tv() {
-        live_tv.clone().spawn_refresh_loop();
-    }
 
     // One-shot at boot: complete episodes left stuck in-progress (e.g. "97 %")
     // because the viewer skipped the credits and jumped ahead before the

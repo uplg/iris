@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// The watch and live pages import these before a tier is picked: a value import of mediabunny
+// The watch page imports these before a tier is picked: a value import of mediabunny
 // (~360 KB) from any of them lands it in the page's first chunk, Tier A and F included.
 const PICK_TIER_PATH = ['manifest-client.ts', 'caps.ts', 'codec.ts', 'stream-fetch.ts', 'decode/libav-codecs.ts'];
 

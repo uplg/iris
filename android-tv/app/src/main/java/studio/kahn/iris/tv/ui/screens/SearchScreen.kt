@@ -377,23 +377,30 @@ private fun SearchField(
     modifier: Modifier,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
+    // The field starts no input session on focus while `showKeyboardOnFocus` is off, and with
+    // no session there is no keyboard to show: OK turns it on until the field loses the focus.
+    var asked by remember { mutableStateOf(false) }
     val field = @Composable {
         TextInput(
             value = state.typed,
             onValueChange = actions.onType,
             label = "Title, year or release name",
             leadingIcon = Icons.Rounded.Search,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false, showKeyboardOnFocus = false),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false, showKeyboardOnFocus = asked),
             keyboardActions = KeyboardActions(onSearch = {
                 keyboard?.hide()
                 actions.onSubmit()
             }),
             modifier = modifier
                 .fillMaxWidth()
+                .onFocusChanged { if (!it.hasFocus) asked = false }
                 .onPreviewKeyEvent { e ->
                     // OK on the field opens the system keyboard (focus alone does not).
                     val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
-                    if (ok && e.type == KeyEventType.KeyUp && !onScreenKeyboard) keyboard?.show()
+                    if (ok && e.type == KeyEventType.KeyUp && !onScreenKeyboard) {
+                        asked = true
+                        keyboard?.show()
+                    }
                     false
                 },
         )

@@ -22,12 +22,10 @@ import {
 	type EngineHandle,
 	type EngineMount
 } from '../engine';
-import { mountLiveAudio, type LiveAudioHandle } from '../live-audio';
 import type { Manifest } from '../manifest-client';
 
 export const mountTierF: EngineMount = async (opts) => {
 	const { container, streamUrl, nativeSubs, audioTrackIndex } = opts;
-	const live = opts.live === true;
 	container.innerHTML = '';
 	const video = document.createElement('video');
 	video.className = 'h-full w-full object-contain';
@@ -97,13 +95,6 @@ export const mountTierF: EngineMount = async (opts) => {
 				once: true
 			});
 		}
-		if (live) {
-			// Live channels autoplay (the channel click IS the intent). Safari
-			// decodes E-AC-3 natively on Apple hardware, so no sidecar here.
-			void video.play().catch(() => {
-				/* autoplay may need a tap; the chrome's play button is visible */
-			});
-		}
 		return videoBackedHandle(video, {
 			nativeTrackMap,
 			fallbackDuration: opts.manifest.duration_s ?? null,
@@ -147,7 +138,7 @@ export const mountTierF: EngineMount = async (opts) => {
 	// (mobile Chrome's "Aw, Snap!"). Since Tier F is now the universal
 	// mobile fallback (see `pickTier`), an unbounded back buffer would
 	// just relocate the crash here. We cap the back buffer hard, and on
-	// phones/tablets also tighten the forward buffer so the live
+	// phones/tablets also tighten the forward buffer so the
 	// footprint stays well under the per-tab budget. Desktop keeps a
 	// roomier forward buffer for scrub resilience.
 	const mobile = isMobileLike();
@@ -161,96 +152,17 @@ export const mountTierF: EngineMount = async (opts) => {
 		backBufferLength: 30,
 		// VOD resume: the first fragments loaded are the ones at the resume point (seeking at
 		// `canplay` fetched the head of the remux first, to throw it away)
-		...(!live && opts.startPosition > 0 ? { startPosition: opts.startPosition } : {}),
-		// Forward buffer caps. Live keeps both buffers tight — there is no
-		// scrubbing and the stream runs for hours (an unbounded buffer would
-		// OOM the tab). VOD: mobile gets a tighter ceiling (both the duration
-		// and the absolute byte size) to keep the renderer alive across a
-		// full feature-length playback.
-		...(live
-			? {
-					liveDurationInfinity: true,
-					maxBufferLength: 30,
-					maxMaxBufferLength: 120,
-					lowLatencyMode: false
-				}
-			: {
-					maxBufferLength: mobile ? 20 : 30,
-					maxMaxBufferLength: mobile ? 60 : 600,
-					maxBufferSize: mobile ? 20 * 1000 * 1000 : 60 * 1000 * 1000
-				})
+		...(opts.startPosition > 0 ? { startPosition: opts.startPosition } : {}),
+		// Forward buffer caps: mobile gets a tighter ceiling (both the duration and the
+		// absolute byte size) to keep the renderer alive across a full feature-length playback.
+		maxBufferLength: mobile ? 20 : 30,
+		maxMaxBufferLength: mobile ? 60 : 600,
+		maxBufferSize: mobile ? 20 * 1000 * 1000 : 60 * 1000 * 1000
 	});
 
-	if (!live && opts.startPosition > 0) initialSeek.done = true;
+	if (opts.startPosition > 0) initialSeek.done = true;
 
-	// Live-only state: the E-AC-3 WebAudio sidecar and the bounded
-	// master-reload budget for fatal network errors (a dying upstream 502s
-	// for a beat while the backend cools it down and elects the next feed).
 	let disposed = false;
-	let liveAudio: LiveAudioHandle | null = null;
-	let liveAudioStarted = false;
-	const liveAudioAbort = new AbortController();
-	let liveMasterReloads = 0;
-	if (live) {
-		// The E-AC-3 detector. hls.js only creates SourceBuffers for codecs MSE
-		// can decode, so "the stream is playing and there is still no audio
-		// buffer" is the signal that the feed carries audio the browser refuses
-		// (E-AC-3/AC-3 in a TS feed) and we have to decode it ourselves through
-		// the WebAudio sidecar.
-		//
-		// The subtlety that bit us: BUFFER_CODECS fires ONCE PER STREAM
-		// CONTROLLER. With an alternate audio rendition the main controller
-		// announces `video` first and the audio controller announces `audio` a
-		// beat later. Deciding on that first video-only event put the sidecar
-		// and the element's own audio on the speakers simultaneously — the
-		// double-audio bug.
-		//
-		// So the decision is made on accumulated state, deferred until fragments
-		// are actually landing, and REVERSIBLE: an audio buffer showing up late
-		// retracts it and disposes the sidecar instead of doubling.
-		const buffers = new Set<string>();
-		const hasMseAudio = () => buffers.has('audio') || buffers.has('audiovideo');
-		/** Fragments buffered before we conclude no audio buffer is coming. Two
-		 *  is past the point where an alt-audio controller would have announced
-		 *  its own codecs. */
-		const DECIDE_AFTER_FRAGS = 2;
-		let fragsBuffered = 0;
-
-		const startSidecar = () => {
-			liveAudioStarted = true;
-			console.info('[iris-core] Tier F live: no MSE-decodable audio — starting WebAudio sidecar');
-			void (async () => {
-				try {
-					const h = await mountLiveAudio(video, hls, streamUrl, liveAudioAbort.signal);
-					// `disposed` covers engine teardown; `hasMseAudio()` covers hls.js
-					// announcing an audio buffer while we were mounting.
-					if (disposed || hasMseAudio()) h.dispose();
-					else liveAudio = h;
-				} catch (e: unknown) {
-					// Audio is best-effort — a failure leaves silent video, not a
-					// dead channel.
-					console.warn('[iris-core] Tier F live: audio sidecar failed — video stays silent', e);
-				}
-			})();
-		};
-
-		hls.on(Events.BUFFER_CODECS, (_evt, data) => {
-			for (const name of Object.keys(data)) buffers.add(name);
-			if (!hasMseAudio() || disposed) return;
-			// The element plays its own audio after all — retract.
-			if (liveAudio || liveAudioStarted) {
-				console.info(`[iris-core] Tier F live: MSE audio buffer appeared (${[...buffers].join('+')}) — dropping the sidecar`);
-				liveAudio?.dispose();
-				liveAudio = null;
-			}
-		});
-
-		hls.on(Events.FRAG_BUFFERED, () => {
-			if (disposed || liveAudioStarted || hasMseAudio()) return;
-			fragsBuffered += 1;
-			if (fragsBuffered >= DECIDE_AFTER_FRAGS) startSidecar();
-		});
-	}
 
 	// Match Vidstack's HLSController.setup ordering exactly:
 	//   1. Register every event listener BEFORE attachMedia.
@@ -269,11 +181,6 @@ export const mountTierF: EngineMount = async (opts) => {
 	// strongest chance the next test crosses the threshold.
 	hls.on(Events.MANIFEST_PARSED, () => {
 		opts.onReady?.();
-		if (live) {
-			void video.play().catch(() => {
-				/* autoplay may need a tap; the chrome's play button is visible */
-			});
-		}
 		const tracks = collectHlsAudioTracks(hls);
 		console.log(
 			`[iris-core] Tier F: HLS manifest parsed. ${tracks.length} audio track(s):`,
@@ -319,16 +226,15 @@ export const mountTierF: EngineMount = async (opts) => {
 	// fatal media error, which under 1.7 means a SECOND detach/re-attach cycle
 	// racing the one hls.js just started — manufacturing exactly the
 	// `bufferAppendError` / `mediaSourceRequiresReset` storm it was supposed to
-	// clear, and then reporting a perfectly healthy feed as broken (the backend
-	// cools a reported source down household-wide). So: let hls.js drive, and
-	// only act on what it declares unrecoverable.
+	// clear, and then surfacing a perfectly healthy stream as broken. So: let
+	// hls.js drive, and only act on what it declares unrecoverable.
 	//
 	// `ErrorActionFlags` is a `const enum` in hls.js's .d.ts, which
 	// `isolatedModules` forbids importing — mirror the one value we read.
 	const FLAG_RESET_MEDIA_SOURCE = 16; // ErrorActionFlags.ResetMediaSource
 	// Self-recovery attempts for a fatal media error hls.js did NOT already
 	// reset the MediaSource for. One is enough: if the first re-attach doesn't
-	// take, the content is the problem and rotating beats looping.
+	// take, the content is the problem and demoting beats looping.
 	const MAX_RECOVER = 1;
 	let recoveries = 0;
 	let surfaced = false;
@@ -336,11 +242,9 @@ export const mountTierF: EngineMount = async (opts) => {
 	// `recoverMediaError()` — ours or hls.js's — detaches and re-attaches the
 	// media element, which RESETS `currentTime` to 0. Mid-film that silently
 	// restarted the user from the beginning. Restore the position on the first
-	// `canplay` after the reset: one-shot, event-driven, and a no-op both when
-	// hls.js kept the position and on live (where re-joining at the live edge
-	// is the desired outcome, not a regression).
+	// `canplay` after the reset: one-shot, event-driven, and a no-op when
+	// hls.js kept the position.
 	const armPlayheadRestore = () => {
-		if (live) return;
 		const resumeAt = video.currentTime;
 		if (resumeAt <= 1) return;
 		const restore = () => {
@@ -394,14 +298,6 @@ export const mountTierF: EngineMount = async (opts) => {
 		}
 
 		// Fatal: hls.js could not resolve it and has stopped the loader.
-		if (live && data.type === ErrorTypes.NETWORK_ERROR && liveMasterReloads < 3) {
-			// A dying upstream 502s for a beat while the backend cools it down and
-			// elects the next feed — reloading the master picks up that election.
-			liveMasterReloads += 1;
-			console.warn(`[iris-core] Tier F live: fatal network error — reloading master (${liveMasterReloads}/3)`);
-			hls.loadSource(streamUrl);
-			return;
-		}
 		if (data.type === ErrorTypes.MEDIA_ERROR && !resetsMediaSource && recoveries < MAX_RECOVER) {
 			recoveries += 1;
 			console.warn(`[iris-core] Tier F: fatal mediaError ${data.details} — recoverMediaError() #${recoveries}`);
@@ -424,7 +320,7 @@ export const mountTierF: EngineMount = async (opts) => {
 	// (measured on the phone bench: the whole 120 s clip held, 105 s behind the playhead). After
 	// a seek, flush what lies outside the configured windows.
 	const onSeeked = () => {
-		if (live || disposed) return;
+		if (disposed) return;
 		const spans = outsideWindow(video.buffered, video.currentTime, hls.config.backBufferLength, hls.config.maxMaxBufferLength);
 		for (const [startOffset, endOffset] of spans) hls.trigger(Events.BUFFER_FLUSHING, { startOffset, endOffset, type: null });
 	};
@@ -451,9 +347,6 @@ export const mountTierF: EngineMount = async (opts) => {
 		fallbackDuration: opts.manifest.duration_s ?? null,
 		dispose: async () => {
 			disposed = true;
-			liveAudioAbort.abort();
-			liveAudio?.dispose();
-			liveAudio = null;
 			unbind();
 			video.removeEventListener('error', onErr);
 			video.removeEventListener('seeked', onSeeked);
