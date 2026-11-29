@@ -12,7 +12,7 @@ plugins {
 
 android {
     namespace = "studio.kahn.iris.tv.baselineprofile"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         // Profile collection without root needs API 33+; 28 is the

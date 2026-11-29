@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionFor, nextSpeed, shortcutList } from './shortcuts.ts';
+import { actionFor, nextSpeed } from './shortcuts.ts';
 import { positionText, spokenTime, volumeText } from './spoken.ts';
 
 describe('player keys', () => {
@@ -25,14 +25,6 @@ describe('player keys', () => {
 		expect(actionFor({ key: 'l', metaKey: true })).toBeNull();
 		expect(actionFor({ key: 'x' })).toBeNull();
 		expect(actionFor({ key: 't' })).toBeNull();
-	});
-
-	it('has no timeline live: no seeking, no speed', () => {
-		expect(actionFor({ key: 'j' }, true)).toBeNull();
-		expect(actionFor({ key: '5' }, true)).toBeNull();
-		expect(actionFor({ key: '<' }, true)).toBeNull();
-		expect(actionFor({ key: ' ' }, true)).toEqual({ kind: 'toggle-play' });
-		expect(shortcutList(true).some((s) => s.does.includes('seconds'))).toBe(false);
 	});
 
 	it('steps through the speeds, clamped', () => {

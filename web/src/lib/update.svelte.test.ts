@@ -10,12 +10,10 @@ describe('a deploy reloads only at a harmless moment', () => {
 
 	it('on a page where nothing plays and nobody types', () => {
 		expect(harmlessReload('/library')).toBe(true);
-		expect(harmlessReload('/live')).toBe(true);
 	});
 
 	it('never on a player’s page (its picture-in-picture included)', () => {
 		expect(harmlessReload('/watch/abc/0')).toBe(false);
-		expect(harmlessReload('/live/fr/tf1')).toBe(false);
 	});
 
 	it('never while typing', () => {

@@ -46,8 +46,6 @@ import studio.kahn.iris.tv.ui.screens.HistoryScreen
 import studio.kahn.iris.tv.ui.screens.HomeScreen
 import studio.kahn.iris.tv.ui.screens.LibraryScreen
 import studio.kahn.iris.tv.ui.screens.library.LibraryView
-import studio.kahn.iris.tv.ui.screens.LiveTvScreen
-import studio.kahn.iris.tv.ui.screens.LiveTvWatchScreen
 import studio.kahn.iris.tv.ui.screens.PairingScreen
 import studio.kahn.iris.tv.ui.screens.SearchDetailScreen
 import studio.kahn.iris.tv.ui.screens.SearchScreen
@@ -63,7 +61,7 @@ import studio.kahn.iris.tv.ui.state.irisViewModel
 import studio.kahn.iris.tv.ui.theme.IrisColor
 
 /**
- * The app: one NavHost over [Routes]. The five top-level sections are
+ * The app: one NavHost over [Routes]. The four top-level sections are
  * [section]s (header + Back rules); everything else is full
  * screen. [launch] is a request from outside (Watch Next, voice search,
  * the remote's search key), handled once the TV is paired and then
@@ -188,23 +186,6 @@ fun IrisRoot(
                     onOpenLibrary = { navController.openTab(TopTab.Library) },
                     onOpenDiscover = { navController.openTab(TopTab.Discover) },
                     onAccountChanged = shell::refresh,
-                )
-            }
-            section<Routes.LiveTv>(TopTab.LiveTv, shellHost) {
-                LiveTvScreen(
-                    container = container,
-                    onOpenChannel = { country, channelId ->
-                        navController.navigate(Routes.LiveTvWatch(country, channelId))
-                    },
-                )
-            }
-            composable<Routes.LiveTvWatch> { backStackEntry ->
-                val route = backStackEntry.toRoute<Routes.LiveTvWatch>()
-                LiveTvWatchScreen(
-                    container = container,
-                    country = route.country,
-                    initialChannelId = route.channelId,
-                    onBack = { navController.popBackStack() },
                 )
             }
             section<Routes.Discover>(TopTab.Discover, shellHost) {

@@ -1,11 +1,18 @@
 # Iris — task runner (just). Run `just` to list recipes.
 #
-# `just deploy` rebuilds + restarts, stamping the web bundle with the current
+# `just deploy` and `just deploy-here` stamp the web bundle with the current
 # git commit so already-open browser tabs detect the redeploy and reload at
 # the next navigation (SvelteKit's `version`, web/vite.config.ts). `.git` is excluded from the
 # Docker build context, so Vite CANNOT read the sha inside the build — it must
-# be injected from the host. That's the whole point of the stamping; plain
+# be injected from the host (`deploy/ship.sh` passes it as a build arg). Plain
 # `docker compose up -d --build` still works (falls back to a build timestamp).
+
+# Where things go is not the repository's business: the ssh hosts and the
+# directory the APK is served from come from `.env.deploy` (git-ignored) or
+# the environment. IRIS_DEPLOY_HOST: the server. IRIS_APK_HOST, IRIS_APK_DIR:
+# the static host behind the TV update channel.
+set dotenv-filename := ".env.deploy"
+set dotenv-load := true
 
 # Stamp the web bundle with the short commit (empty outside a git checkout).
 export IRIS_WEB_BUILD_ID := `git rev-parse --short HEAD 2>/dev/null || true`
@@ -14,8 +21,12 @@ export IRIS_WEB_BUILD_ID := `git rev-parse --short HEAD 2>/dev/null || true`
 default:
     @just --list
 
-# Rebuild + restart (build-id stamped); extra flags pass through.
-deploy *ARGS:
+# Deploy to a host over ssh (IRIS_DEPLOY_HOST): the image is cross-built here and shipped, the host compiles nothing.
+deploy host=env("IRIS_DEPLOY_HOST", ""):
+    deploy/ship.sh {{ host }}
+
+# Rebuild + restart on this machine (build-id stamped); extra flags pass through.
+deploy-here *ARGS:
     docker compose {{ ARGS }} up -d --build
 
 # Local docker deploy (no proxy profile), build-id stamped.
@@ -26,8 +37,8 @@ dev port="8080":
     IRIS_BIND_PORT={{ port }} docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
 # Pull a consistent copy of the prod DB into ~/iris-prod-rehearsal/incoming (VACUUM INTO, prod keeps running).
-# As yuki-apps: the user whose rootless Docker owns the volume.
-rehearsal-fetch host="yuki-apps":
+# As the user whose rootless Docker owns the volume.
+rehearsal-fetch host=env("IRIS_DEPLOY_HOST", ""):
     #!/usr/bin/env bash
     set -euo pipefail
     mkdir -p ~/iris-prod-rehearsal/incoming
@@ -152,18 +163,19 @@ apk:
 apk-debug:
     cd android-tv && ./gradlew :app:assembleDebug
 
-# The update channel is https://synthe.se/app-release.apk (Caddy on yuki
-# serving /var/www/iris; https://uplg.xyz/app-release.* 301s there for the
-# clients still pointing at the old host). The sidecar is derived from
+# The update channel is https://synthe.se/app-release.apk (a static file
+# host; https://uplg.xyz/app-release.* 301s there for the clients still
+# pointing at the old host). The sidecar is derived from
 # `versionName` in android-tv/app/build.gradle.kts so it cannot drift from
 # the APK. Both files land under a temporary name and are renamed in place,
 # APK first, so the sidecar never announces a version whose APK is not
 # fully there yet.
 
-# Publish the release APK from `just apk` + its version sidecar to yuki (ssh alias).
-apk-push host="yuki" dir="/var/www/iris":
+# Publish the release APK from `just apk` + its version sidecar to the update channel's host.
+apk-push host=env("IRIS_APK_HOST", "") dir=env("IRIS_APK_DIR", ""):
     #!/usr/bin/env bash
     set -euo pipefail
+    [ -n "{{ host }}" ] && [ -n "{{ dir }}" ] || { echo "set IRIS_APK_HOST and IRIS_APK_DIR (.env.deploy), or pass host and dir"; exit 1; }
     apk=android-tv/app/build/outputs/apk/release/app-release.apk
     [ -f "$apk" ] || { echo "no release APK at $apk - run \`just apk\` first"; exit 1; }
     version=$(sed -nE 's/^[[:space:]]*versionName = "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' android-tv/app/build.gradle.kts)

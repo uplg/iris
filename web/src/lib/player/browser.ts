@@ -103,11 +103,6 @@ const ENGINE_LOADERS: Record<DecodeTier, Loader> = {
 	F: () => import('@iris/core/tiers/tier-f-hls').then((m) => ({ mount: m.mountTierF }))
 };
 
-/** Live engines are their own modules (HLS-following input, no seek machinery): C live is
- * WebCodecs + canvas with client-side broadcast concealment (the tuner path), B live the MSE
- * variant kept for A/B debugging via `?tier=B`. */
-export function engineLoader(tier: DecodeTier, live: boolean): Loader | undefined {
-	if (live && tier === 'C') return () => import('@iris/core/tiers/tier-c-live').then((m) => ({ mount: m.mountTierCLive }));
-	if (live && tier === 'B') return () => import('@iris/core/tiers/tier-b-live').then((m) => ({ mount: m.mountTierBLive }));
+export function engineLoader(tier: DecodeTier): Loader {
 	return ENGINE_LOADERS[tier];
 }

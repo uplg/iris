@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The way back to where the person came from, one look for every page: an arrow and the
-	// place's name. On the stage (the watch and live pages) it takes the stage's ink and, on a
+	// place's name. On the stage (the watch page) it takes the stage's ink and, on a
 	// phone, keeps to its arrow (the name stays for screen readers).
 	import Icon from './Icon.svelte';
 

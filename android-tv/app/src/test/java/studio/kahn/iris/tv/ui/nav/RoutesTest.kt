@@ -34,14 +34,12 @@ class RoutesTest {
                 composable<Routes.Torrents> { shown = Routes.Torrents }
                 composable<Routes.Discover> { shown = Routes.Discover }
                 composable<Routes.History> { shown = Routes.History }
-                composable<Routes.LiveTv> { shown = Routes.LiveTv }
                 composable<Routes.Detail> { shown = it.route<Routes.Detail>() }
                 composable<Routes.Search> { shown = it.route<Routes.Search>() }
                 composable<Routes.SearchDetail> { shown = it.route<Routes.SearchDetail>() }
                 composable<Routes.Series> { shown = it.route<Routes.Series>() }
                 composable<Routes.Collection> { shown = it.route<Routes.Collection>() }
                 composable<Routes.Watch> { shown = it.route<Routes.Watch>() }
-                composable<Routes.LiveTvWatch> { shown = it.route<Routes.LiveTvWatch>() }
             }
         }
         compose.waitForIdle()
@@ -67,7 +65,6 @@ class RoutesTest {
             Routes.Torrents,
             Routes.Discover,
             Routes.History,
-            Routes.LiveTv,
             Routes.Detail("0123456789abcdef0123456789abcdef01234567"),
             Routes.Search(),
             Routes.Search(awkward, autoPlay = true),
@@ -77,7 +74,6 @@ class RoutesTest {
             Routes.Series("anime:one piece/2"),
             Routes.Collection(awkward),
             Routes.Watch("abcdef", 3),
-            Routes.LiveTvWatch("fr", "TF1.fr"),
             Routes.Home,
         ).forEach(::roundTrip)
     }

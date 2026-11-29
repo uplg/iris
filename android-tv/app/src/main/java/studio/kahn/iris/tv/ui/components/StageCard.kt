@@ -25,15 +25,14 @@ import studio.kahn.iris.tv.ui.theme.IrisSpace
 import studio.kahn.iris.tv.ui.theme.IrisType
 
 /**
- * The one card over the stage when playback stopped (a film, a channel): the [title] as a
- * down state, the [message], then "Try again" when [onRetry] can help and the way out
- * ([backLabel]). The first button takes the focus when the card shows.
+ * The one card over the stage when playback stopped: the [title] as a down state, the
+ * [message], then "Try again" (focused when the card shows) and the way out ([backLabel]).
  */
 @Composable
 fun StageErrorCard(
     title: String,
     message: String,
-    onRetry: (() -> Unit)?,
+    onRetry: () -> Unit,
     backLabel: String,
     onBack: () -> Unit,
     focus: FocusRequester = remember { FocusRequester() },
@@ -51,12 +50,8 @@ fun StageErrorCard(
             StatusLine(title, tone = StatusTone.Down, style = IrisType.bodyStrong)
             Text(message, style = IrisType.body, color = IrisColor.stageMuted)
             Row(horizontalArrangement = Arrangement.spacedBy(IrisSpace.s3)) {
-                if (onRetry != null) {
-                    ActionButton("Try again", onRetry, icon = Icons.Rounded.Refresh, modifier = Modifier.focusRequester(focus))
-                    ActionButton(backLabel, onBack, style = ActionStyle.Secondary)
-                } else {
-                    ActionButton(backLabel, onBack, modifier = Modifier.focusRequester(focus))
-                }
+                ActionButton("Try again", onRetry, icon = Icons.Rounded.Refresh, modifier = Modifier.focusRequester(focus))
+                ActionButton(backLabel, onBack, style = ActionStyle.Secondary)
             }
         }
     }

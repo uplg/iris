@@ -12,7 +12,6 @@
 		readonly handle: EngineHandle | null;
 		readonly media: MediaState;
 		readonly manifest: Manifest;
-		readonly live: boolean;
 		readonly title: string;
 		readonly activeSubtitle: SubtitleTrack | null;
 		readonly activeOverlay: SubtitleTrack | null;
@@ -128,7 +127,6 @@
 		handle={view.handle}
 		media={view.media}
 		manifest={view.manifest}
-		live={view.live}
 		activeSubtitle={view.activeSubtitle}
 		onSubtitleChange={(t) => view.onSubtitlePick(t)}
 		activeAudioIndex={view.activeAudioIndex}

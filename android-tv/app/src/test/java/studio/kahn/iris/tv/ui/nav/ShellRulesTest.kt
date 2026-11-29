@@ -24,7 +24,6 @@ class ShellRulesTest {
         assertEquals(Routes.Search(), TopTab.Search.route())
         assertEquals(Routes.Discover, TopTab.Discover.route())
         assertEquals(Routes.Library, TopTab.Library.route())
-        assertEquals(Routes.LiveTv, TopTab.LiveTv.route())
     }
 
     @Test

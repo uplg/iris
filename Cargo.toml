@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.7.1"
+version = "1.7.2"
 edition = "2024"
 rust-version = "1.100.0"
 license = "MIT OR Apache-2.0"
@@ -57,7 +57,6 @@ tower-http = { version = "0.7.1", features = [
   "set-header",
   "normalize-path",
 ] }
-hyper = "1.12.0"
 http = "1.5.0"
 reqwest = { version = "0.13.5", default-features = false, features = [
   "json",
@@ -80,7 +79,7 @@ webpki-root-certs = "1.0.12"
 # Serde / config
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-toml = "1.2.2"
+toml = "1.2.3"
 figment = { version = "0.10.19", features = ["toml", "env"] }
 
 # OpenAPI — utoipa derives the spec from the route handlers + serde types.
@@ -141,11 +140,9 @@ scraper = { version = "0.29.0", default-features = false, features = [
 semver = "1.0.28"
 base64 = "0.23.1"
 hex = "0.4.3"
-flate2 = "1.1.11"
 # statvfs (real free space under the download dir) without `unsafe`.
 rustix = { version = "1.1.6", features = ["fs"] }
-hmac = "0.13.0"
-sha2 = "0.11.1"
+sha2 = "0.11.2"
 
 # Torrent / media
 # librqbit 9.x ships `client_name_and_version()` +

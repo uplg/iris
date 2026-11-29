@@ -35,8 +35,6 @@ phones and tablets, touch included.
   one press, in the language you watch it in.
 - **Discover** what's out and what people watch, joined against what
   your trackers actually carry.
-- **Live TV**: free-to-air channels per country with now and next,
-  through a signed proxy, falling back across sources.
 - **Seed and forget.** Finished torrents keep seeding; when the disk
   fills, the least watched go first. Your watch history stays.
 - **The household**: invitations, passkeys or passwords, who's watching
@@ -51,7 +49,7 @@ loopback only: a reverse proxy on the host reaches the server.
 $ cp .env.example .env              # JWT secret, public URL, tracker keys, TMDB key
 $ cp config/config.toml.example config/config.toml
 $ cp config/providers.toml.example config/providers.toml
-$ just deploy                       # docker compose up --build -d
+$ just deploy-here                  # docker compose up --build -d
 ```
 
 Sign in with the bootstrap admin from `.env`, make an invitation in
@@ -96,7 +94,7 @@ against a newer server (additive API only).
 ## Architecture
 
 ```
-crates/iris-api         the server: Axum router, API, schedulers, live TV proxy
+crates/iris-api         the server: Axum router, API, schedulers
 crates/iris-db          SQLite (sqlx): library, history, follows, sessions
 crates/iris-providers   the trackers, behind one SearchProvider trait
 crates/iris-torrent     librqbit: grabs, seeding, the disk GC
@@ -121,8 +119,6 @@ the streams, [Mediabunny](https://mediabunny.dev),
 [libass](https://github.com/jellyfin/JavascriptSubtitlesOctopus) and
 [libpgs](https://github.com/Arcus92/libpgs-js) play them in the browser,
 [Media3](https://developer.android.com/media/media3) on the TV.
-[iptv-org](https://github.com/iptv-org/iptv) and
-[Free-TV](https://github.com/Free-TV/IPTV) list the channels.
 
 This product uses the [TMDB](https://www.themoviedb.org) API but is not
 endorsed or certified by TMDB. Anime data comes from

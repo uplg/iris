@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { library, livetv, torrents } from './client';
+import { library, torrents } from './client';
 
 type Call = { url: string; init?: RequestInit };
 
@@ -19,34 +19,25 @@ function script(...responses: Response[]) {
 
 const header = (c: Call) => (c.init?.headers as Record<string, string> | undefined)?.['X-Iris-Client'];
 
-describe('calls outside JSON still go through the client', () => {
+describe('every call goes through the client', () => {
 	afterEach(() => vi.unstubAllGlobals());
 
-	it('the live master: an expired access cookie refreshes once, then the headers are read', async () => {
+	it('an expired access cookie refreshes once, then the call is made again', async () => {
+		const json = { 'Content-Type': 'application/json' };
 		const calls = script(
 			new Response(null, { status: 401 }),
-			new Response(JSON.stringify({ id: 'u1' }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
-			new Response('#EXTM3U', { status: 200, headers: { 'x-iris-live-upstream': 'tuner', 'x-iris-live-sources': '3' } })
+			new Response(JSON.stringify({ id: 'u1' }), { status: 200, headers: json }),
+			new Response(JSON.stringify({ id: 'c1' }), { status: 200, headers: json })
 		);
-		const headers = await livetv.masterHeaders('fr', 'tf1');
-		expect(headers.get('x-iris-live-sources')).toBe('3');
-		expect(calls.map((c) => c.url)).toEqual([
-			'/api/livetv/fr/channels/tf1/master.m3u8',
-			'/api/auth/refresh',
-			'/api/livetv/fr/channels/tf1/master.m3u8'
-		]);
+		await expect(library.collection('c1')).resolves.toMatchObject({ id: 'c1' });
+		expect(calls.map((c) => c.url)).toEqual(['/api/library/collections/c1', '/api/auth/refresh', '/api/library/collections/c1']);
 		expect(calls.every((c) => header(c)?.startsWith('web/'))).toBe(true);
 	});
 
-	it('the live master: a refusal is an error', async () => {
-		script(new Response(null, { status: 404 }));
-		await expect(livetv.masterHeaders('fr', 'gone')).rejects.toMatchObject({ status: 404 });
-	});
-
-	it('the live master: a DRM-locked channel says so by its code', async () => {
-		const body = JSON.stringify({ error: 'live_encrypted', message: "Encrypted by the broadcaster: it can't be played here." });
-		script(new Response(body, { status: 409, headers: { 'Content-Type': 'application/json' } }));
-		await expect(livetv.masterHeaders('ie', 'rteone')).rejects.toMatchObject({ status: 409, code: 'live_encrypted' });
+	it('a refusal is an error that carries its code', async () => {
+		const body = JSON.stringify({ error: 'not_found', message: 'No such title.' });
+		script(new Response(body, { status: 404, headers: { 'Content-Type': 'application/json' } }));
+		await expect(library.collection('gone')).rejects.toMatchObject({ status: 404, code: 'not_found' });
 	});
 
 	it('a playback error report says who sends it and outlives the page', async () => {

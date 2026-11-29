@@ -1,9 +1,6 @@
 // The bench's outside world, on one local port: a Torznab indexer listing the fixtures (the
-// backend grabs them through its real provider path), the IPTV catalogue Live TV reads, and the
-// HLS directory a looping ffmpeg writes the live channel into.
+// backend grabs them through its real provider path).
 import { createServer, type Server } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import type { BuiltTorrent } from './torrent.ts';
 
@@ -51,20 +48,13 @@ function matches(name: string, q: string | null): boolean {
 		.every((w) => hay.includes(w));
 }
 
-const TYPES: Record<string, string> = {
-	'.m3u8': 'application/vnd.apple.mpegurl',
-	'.ts': 'video/mp2t',
-	'.m4s': 'video/iso.segment',
-	'.mp4': 'video/mp4'
-};
-
 export interface Indexer {
 	server: Server;
 	base: string;
 	close: () => Promise<void>;
 }
 
-export async function startIndexer(releases: IndexedRelease[], liveDir: string): Promise<Indexer> {
+export async function startIndexer(releases: IndexedRelease[]): Promise<Indexer> {
 	let base = '';
 	const server = createServer((req, res) => {
 		void (async () => {
@@ -90,26 +80,6 @@ export async function startIndexer(releases: IndexedRelease[], liveDir: string):
 			if (dl) {
 				const r = releases.find((x) => x.id === dl[1]);
 				return r ? send(200, 'application/x-bittorrent', r.torrent.bytes) : send(404, 'text/plain', 'unknown');
-			}
-			if (url.pathname === '/iptv/countries.json')
-				return send(200, 'application/json', JSON.stringify([{ code: 'FR', name: 'France', flag: '' }]));
-			if (url.pathname === '/iptv/streams.json' || url.pathname === '/iptv/channels.json') return send(200, 'application/json', '[]');
-			if (url.pathname === '/iptv/fr.m3u') {
-				return send(
-					200,
-					'audio/x-mpegurl',
-					`#EXTM3U\n#EXTINF:-1 tvg-id="BenchLive.fr" group-title="General",Bench Live\n${base}/live/index.m3u8\n`
-				);
-			}
-			if (url.pathname.startsWith('/live/')) {
-				const rel = normalize(url.pathname.slice('/live/'.length));
-				if (rel.startsWith('..')) return send(403, 'text/plain', 'no');
-				try {
-					const body = await readFile(join(liveDir, rel));
-					return send(200, TYPES[extname(rel)] ?? 'application/octet-stream', body);
-				} catch {
-					return send(404, 'text/plain', 'not yet');
-				}
 			}
 			send(404, 'text/plain', 'not found');
 		})();

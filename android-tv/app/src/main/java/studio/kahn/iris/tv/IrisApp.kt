@@ -8,7 +8,6 @@ import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.memory.MemoryCache
-import coil3.svg.SvgDecoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import studio.kahn.iris.tv.data.AppContainer
@@ -21,9 +20,7 @@ import studio.kahn.iris.tv.data.IrisCaps
  * to maintain — at this scale a single container plumbed through the
  * Application is plenty.
  *
- * Also configures the app-wide Coil [ImageLoader]: some channel logos are
- * SVG (a browser `<img>` renders them, but Coil needs an explicit decoder),
- * so register [SvgDecoder] — otherwise those logos silently fail to load.
+ * Also configures the app-wide Coil [ImageLoader].
  */
 class IrisApp : Application(), SingletonImageLoader.Factory {
     lateinit var container: AppContainer
@@ -42,7 +39,6 @@ class IrisApp : Application(), SingletonImageLoader.Factory {
     // browse never fills the box's small storage.
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(SvgDecoder.Factory()) }
             .memoryCache {
                 MemoryCache.Builder()
                     .maxSizePercent(context, IMAGE_MEMORY_FRACTION)

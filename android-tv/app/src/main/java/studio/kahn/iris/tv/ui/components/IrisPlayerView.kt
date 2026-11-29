@@ -34,8 +34,8 @@ import kotlinx.coroutines.awaitCancellation
 import studio.kahn.iris.tv.ui.theme.IrisColor
 
 /**
- * The picture and its captions, without any controller (the player and Live
- * TV draw their own controls in Compose):
+ * The picture and its captions, without any controller (the player draws its
+ * own controls in Compose):
  *
  * - Media3's [ContentFrame] on a SurfaceView (the PlayerView default: the
  *   cheapest path and the one HDR passthrough takes), letterboxed to fit

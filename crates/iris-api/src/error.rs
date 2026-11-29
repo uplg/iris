@@ -58,13 +58,12 @@ pub enum ApiError {
     /// not asked for anything until it is turned on again.
     #[error("This tracker is turned off in Admin.")]
     ProviderOff,
-    /// A remote origin we depend on (live TV playlist / stream / guide)
-    /// failed. 502 so clients can distinguish "their side" from "our side".
+    /// A remote origin we depend on (a tracker, the swarm) failed. 502 so
+    /// clients can distinguish "their side" from "our side".
     #[error("upstream unavailable: {0}")]
     Upstream(String),
-    /// A live channel whose every feed is DRM-locked by its broadcaster.
-    #[error("Encrypted by the broadcaster: it can't be played here.")]
-    LiveEncrypted,
+    #[error("Live TV has moved to SéléoTV. Get in touch with the staff to get access!")]
+    LiveTvMoved,
     #[error("internal: {0}")]
     Internal(#[from] anyhow::Error),
     #[error("database: {0}")]
@@ -108,7 +107,7 @@ impl IntoResponse for ApiError {
             ),
             ApiError::ProviderOff => (StatusCode::CONFLICT, "provider_off", self.to_string()),
             ApiError::Upstream(_) => (StatusCode::BAD_GATEWAY, "upstream", self.to_string()),
-            ApiError::LiveEncrypted => (StatusCode::CONFLICT, "live_encrypted", self.to_string()),
+            ApiError::LiveTvMoved => (StatusCode::GONE, "live_tv_moved", self.to_string()),
             ApiError::Db(_) | ApiError::Internal(_) => {
                 tracing::error!(error = ?self, "internal error");
                 (

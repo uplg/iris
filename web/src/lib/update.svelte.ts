@@ -6,7 +6,7 @@
 import { CLIENT_OUTDATED_EVENT } from '@iris/api/client';
 
 /** The routes that hold a player. */
-const PLAYER = /^\/(watch|live\/[^/]+\/[^/]+)(\/|$)/;
+const PLAYER = /^\/watch(\/|$)/;
 
 /** Whether reloading the page now would interrupt nothing: not typing, not on a player's page,
  * nothing playing here or in a picture-in-picture window. */

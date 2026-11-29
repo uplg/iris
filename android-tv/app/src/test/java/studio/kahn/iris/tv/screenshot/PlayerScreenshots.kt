@@ -7,11 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import java.time.OffsetDateTime
-import java.util.Locale
 import java.util.UUID
 import org.junit.Rule
 import org.junit.Test
@@ -19,14 +15,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import studio.kahn.iris.tv.data.LiveChannel
-import studio.kahn.iris.tv.data.LiveNowNext
-import studio.kahn.iris.tv.data.LiveProgramme
 import studio.kahn.iris.tv.data.MediaKind
 import studio.kahn.iris.tv.ui.components.Step
 import studio.kahn.iris.tv.ui.components.StepState
-import studio.kahn.iris.tv.ui.screens.LiveBottomBar
-import studio.kahn.iris.tv.ui.screens.LiveTopBar
 import studio.kahn.iris.tv.ui.screens.player.EpisodesPanel
 import studio.kahn.iris.tv.ui.screens.player.GettingReadyContent
 import studio.kahn.iris.tv.ui.screens.player.GettingReadyUi
@@ -47,7 +38,7 @@ import studio.kahn.iris.tv.ui.theme.IrisColor
 
 /**
  * The player's chrome, panels and getting ready (TVPlayer, TVPlayerTracks,
- * TVPlayerStarting) and a Live TV channel watched, over the stage. The video surface itself
+ * TVPlayerStarting), over the stage. The video surface itself
  * does not render on the JVM: the stage color stands in for the picture.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -201,43 +192,5 @@ class PlayerScreenshots {
     @Test
     fun gettingReadyGone() = shots.snap("player_getting_ready_gone") {
         GettingReadyContent(ready(gone = true), onCancel = {}, onPickAnother = {}, onRetry = {}, onRegrab = {})
-    }
-
-    private val start = OffsetDateTime.parse("2026-10-06T20:30:00Z")
-    private val clock = { t: OffsetDateTime -> String.format(Locale.ROOT, "%02d:%02d", t.hour, t.minute) }
-    private val news = LiveNowNext(
-        channelId = "tf1",
-        now = LiveProgramme(start = start, stop = start.plusMinutes(60), title = "Le journal de 20h30"),
-        next = LiveProgramme(start = start.plusMinutes(60), stop = start.plusMinutes(150), title = "Koh-Lanta"),
-    )
-
-    private fun channel(id: String, name: String, tnt: Int? = null, cat: String? = null, geo: Boolean = false) =
-        LiveChannel(categories = listOfNotNull(cat), geoBlocked = geo, id = id, name = name, not247 = false, tntNumber = tnt)
-
-    @Test
-    fun liveWatch() = shots.snapEverySize("live_watch") {
-        val actions = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { actions.requestFocus() } }
-        Stage {
-            Box(Modifier.fillMaxSize()) {
-                LiveTopBar(
-                    channel = channel("tf1", "TF1", tnt = 1),
-                    fallbackName = "tf1",
-                    nowNext = news,
-                    clock = clock,
-                    modifier = Modifier.align(Alignment.TopStart),
-                )
-                LiveBottomBar(
-                    nowNext = news,
-                    nowMs = start.plusMinutes(20).toInstant().toEpochMilli(),
-                    clock = clock,
-                    actionsShown = true,
-                    actionsFocus = actions,
-                    onAnotherSource = {},
-                    onChannels = {},
-                    modifier = Modifier.align(Alignment.BottomStart),
-                )
-            }
-        }
     }
 }

@@ -174,7 +174,3 @@ sync_clip() {
 }
 sync_clip Bench.Lima.2012.360p.WEB.H264.AAC.Sync-IRIS.mp4 60
 sync_clip Bench.Mike.2013.360p.WEB.H264.AAC.Sync-IRIS.mp4 1800
-
-# Scenario 5: the loop the local live HLS source plays (the harness runs ffmpeg on it).
-# shellcheck disable=SC2046
-make live-loop.ts $(video 640x360 20) $(stereo48 20) "${x264[@]}" -c:a aac -b:a 128k -ar 48000 -f mpegts

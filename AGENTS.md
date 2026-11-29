@@ -66,11 +66,12 @@ bun run e2e          # playback bench (web/e2e): Chrome/Firefox/WebKit vs a real
 
 # Android TV (open android-tv/ in Android Studio Hedgehog+)
 # AGP 9 enables Kotlin automatically — no kotlin-android plugin
-# compileSdk/targetSdk 37 — targetSdk bumps need a real-device smoke test.
+# compileSdk 37.2, targetSdk 37 — targetSdk bumps need a real-device smoke test.
 ./gradlew :app:assembleRelease            # also runs :app:openApiGenerate (DTO codegen)
 
-# Docker prod
-docker compose up --build -d
+# Docker
+docker compose up --build -d              # on this machine
+just deploy                               # prod: cross-built here, shipped over ssh (deploy/ship.sh), never built there
 ```
 
 ## OpenAPI contract (BE ↔ web ↔ TV)
@@ -203,7 +204,7 @@ featured carousel built from JSON).
 ### Releasing a new TV APK
 
 The TV APK is self-hosted at `https://synthe.se/app-release.apk`
-(Caddy on yuki, files in `/var/www/iris`; `https://uplg.xyz/app-release.*`
+(a static file host; `https://uplg.xyz/app-release.*`
 301s there because shipped builds still point at uplg.xyz) and the
 in-app updater (`AppUpdater`) pulls it on demand. Release = `just apk`
 then `just apk-push`: the recipe uploads the APK and writes the sidecar

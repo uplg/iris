@@ -32,28 +32,3 @@ invitation_ttl_secs = 604800
 [auth.bootstrap_admin]
 email = "admin@iris.local"
 password = "admin12345"
-
-[live_tv.tuner]
-# AIR 7310T (tunerd) direct tuner access. Off: experimental and unfinished;
-# the channels come from iptv-org, the extra playlists and Vavoo meanwhile.
-enabled = false
-base_url = "http://192.168.2.1:8554"
-# Channel ids hydrated at boot and kept warm (instant joins with a full
-# playlist window). Each id pins its WHOLE MUX: every sibling channel on
-# the same frequency is warmed too (a tuned adapter serves the entire mux).
-# Two adapters = two muxes at a time, but viewers always outrank warmth:
-# a viewer zapping to a THIRD mux reclaims whichever warm mux nobody is
-# watching, and the prewarm re-pins it once that viewer leaves. Only when
-# BOTH muxes have active viewers does a third-mux viewer fall back to the
-# channel's internet source (nobody's antenna stream is ever cut).
-# Current grid muxes:
-#   506 MHz  m6
-#   666 MHz  tf1seriesfilms, lequipe, rmcstory, rmcdecouverte, rmclife
-#   690 MHz  tf1, lcp, tmc, tfx, lci
-#   482 MHz  bfmtv, cnews, cstar, gulli, t18, novo19
-#   618 MHz  france2, france3, france4, franceinfo
-# ["m6"] → 1 warm channel (mux 506). Kept to a single mux/service on
-# purpose: sustained multi-service streaming is what wedged the box's
-# XPT engine (and then its NIC) on 2026-07-23 — the second adapter
-# stays free and cold-joins take the ~15 s hit instead.
-prewarm = ["m6"]

@@ -8,7 +8,6 @@ use iris_providers::ProviderRegistry;
 use iris_torrent::{Engine, Gc};
 
 use crate::anilist::AniListClient;
-use crate::live_tv::LiveTvService;
 use crate::presence::Presence;
 use crate::tmdb::TmdbClient;
 
@@ -29,7 +28,6 @@ struct Inner {
     pub tmdb: Option<TmdbClient>,
     pub anilist: Option<AniListClient>,
     pub presence: Presence,
-    pub live_tv: Option<LiveTvService>,
     pub passkeys: Option<crate::passkeys::Passkeys>,
     pub session_cuts: crate::session_cut::SessionCuts,
 }
@@ -59,20 +57,6 @@ impl AppState {
             cfg.auth.access_ttl_secs,
             cfg.auth.refresh_ttl_secs,
         )?;
-        // Live TV proxy/catalogue — config-gated; a build failure disables
-        // the feature instead of blocking boot.
-        let live_tv = cfg
-            .live_tv
-            .enabled
-            .then(|| LiveTvService::new(cfg.live_tv.clone(), &cfg.auth.jwt_secret))
-            .map(|r| r.inspect(|svc| svc.persist_at(&cfg.storage.data_dir.join("live_tv"))))
-            .and_then(|r| match r {
-                Ok(svc) => Some(svc),
-                Err(e) => {
-                    tracing::warn!(error = %e, "live tv init failed; feature disabled");
-                    None
-                }
-            });
         // Keyless public GraphQL client — used to enrich anime
         // collections with an AniList id (poster / recommendations) and
         // to corroborate the offline anime classifier. Best-effort: a
@@ -108,7 +92,6 @@ impl AppState {
                 tmdb,
                 anilist,
                 presence: Presence::new(),
-                live_tv,
                 passkeys,
                 session_cuts: crate::session_cut::SessionCuts::default(),
             }),
@@ -213,9 +196,6 @@ impl AppState {
     }
     pub fn session_cuts(&self) -> &crate::session_cut::SessionCuts {
         &self.inner.session_cuts
-    }
-    pub fn live_tv(&self) -> Option<&LiveTvService> {
-        self.inner.live_tv.as_ref()
     }
 }
 

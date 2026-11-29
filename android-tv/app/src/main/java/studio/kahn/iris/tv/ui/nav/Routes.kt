@@ -39,6 +39,4 @@ object Routes {
     @Serializable data class Watch(val infohash: String, val fileIdx: Int)
     @Serializable data object Discover
     @Serializable data object History
-    @Serializable data object LiveTv
-    @Serializable data class LiveTvWatch(val country: String, val channelId: String)
 }

@@ -9,10 +9,14 @@
 # without these codecs, Dolby-audio files fall back to Tier F (server-side
 # ffmpeg), defeating the point of client-side transcode.
 
-# Recent emsdk — the image is multi-arch (linux/amd64 + linux/arm64)
-# so building on Apple Silicon doesn't go through qemu emulation.
+# Cross-build: every builder stage runs on the build machine's own
+# architecture (`$BUILDPLATFORM`), whatever the image is for. The wasm and the
+# web bundle are the same on every architecture, the Rust stage cross-compiles,
+# and only the runtime stage is the target's. `deploy/ship.sh` builds
+# linux/amd64 from an Apple Silicon Mac this way, so the server compiles
+# nothing; a plain `docker build` (build = target) is unchanged.
 ARG EMSDK_VERSION=7.0.1
-FROM emscripten/emsdk:${EMSDK_VERSION} AS libav-builder
+FROM --platform=$BUILDPLATFORM emscripten/emsdk:${EMSDK_VERSION} AS libav-builder
 ARG EMSDK_VERSION
 WORKDIR /build
 RUN apt-get update \
@@ -57,7 +61,7 @@ RUN --mount=type=cache,id=libav-build-emsdk-${EMSDK_VERSION},target=/build/libav
     && cp dist/libav-*-iris.wasm.wasm dist/libav-*-iris.wasm.mjs dist/libav-*-iris.wasm.js /libav-iris/
 
 # Frontend build (bun + Vite)
-FROM oven/bun:1.4.5 AS web-builder
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS web-builder
 WORKDIR /app
 # A bun workspace: the root lockfile and every member's manifest before
 # installing. No dependency is patched today; if `patchedDependencies` comes
@@ -106,11 +110,34 @@ RUN --mount=type=cache,target=/root/.bun/install/cache,sharing=locked \
 # every crate's dev-dependencies. `migrations/` lands in the app layer only:
 # `iris-db` embeds it via `sqlx::migrate!`, so it must invalidate that layer
 # and must not invalidate the deps layer.
-FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100.0-trixie AS chef
+#
+# Cross-compiling: `/triple` names the Rust target, and `/cross.env` (empty on
+# a native build, sourced by every cargo step) points cargo and the `cc` crate
+# at the target's C toolchain: aws-lc, ring and the bundled SQLite compile C.
+FROM --platform=$BUILDPLATFORM lukemathwalker/cargo-chef:0.1.78-rust-1.100.0-trixie AS chef
+ARG BUILDARCH
+ARG TARGETARCH
 WORKDIR /app
 ENV CARGO_TERM_COLOR=never
+RUN set -eu; \
+    case "$TARGETARCH" in \
+        amd64) triple=x86_64-unknown-linux-gnu; gnu=x86-64-linux-gnu; prefix=x86_64-linux-gnu; cross=amd64 ;; \
+        arm64) triple=aarch64-unknown-linux-gnu; gnu=aarch64-linux-gnu; prefix=aarch64-linux-gnu; cross=arm64 ;; \
+        *) echo "no Rust target for $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    echo "$triple" > /triple; \
+    : > /cross.env; \
+    if [ "$TARGETARCH" != "$BUILDARCH" ]; then \
+        apt-get update; \
+        apt-get install -y --no-install-recommends "gcc-$gnu" "g++-$gnu" "libc6-dev-$cross-cross"; \
+        rm -rf /var/lib/apt/lists/*; \
+        lower="$(echo "$triple" | tr - _)"; \
+        upper="$(echo "$lower" | tr a-z A-Z)"; \
+        printf 'export CARGO_TARGET_%s_LINKER=%s-gcc CC_%s=%s-gcc CXX_%s=%s-g++ AR_%s=%s-ar\n' \
+            "$upper" "$prefix" "$lower" "$prefix" "$lower" "$prefix" "$lower" "$prefix" > /cross.env; \
+    fi
 COPY rust-toolchain.toml ./
-RUN rustup toolchain install && cargo --version
+RUN rustup toolchain install && rustup target add "$(cat /triple)" && cargo --version
 
 FROM chef AS planner
 COPY rust-toolchain.toml Cargo.toml Cargo.lock* ./
@@ -122,19 +149,21 @@ COPY rust-toolchain.toml ./
 COPY --from=planner /app/recipe.json ./recipe.json
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    cargo chef cook --release --bin iris --recipe-path recipe.json
+    . /cross.env \
+    && cargo chef cook --release --target "$(cat /triple)" --bin iris --recipe-path recipe.json
 COPY Cargo.toml Cargo.lock* CHANGELOG.md ./
 COPY crates ./crates
 COPY migrations ./migrations
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    cargo build --release --bin iris \
-    && cp /app/target/release/iris /iris
+    . /cross.env \
+    && cargo build --release --target "$(cat /triple)" --bin iris \
+    && cp "/app/target/$(cat /triple)/release/iris" /iris
 
 # Runtime — Chainguard Wolfi (glibc)
 #
 # glibc (2.43) just like Debian, so the prebuilt glibc shaka-packager binary
-# and the glibc Rust binary (built above on rust 1.100.0 / trixie glibc 2.41 —
+# and the glibc Rust binary (built above on rust 1.100.1 / trixie glibc 2.41 —
 # older, so it runs fine on Wolfi's newer 2.43) work UNCHANGED. NOT Alpine:
 # musl would break the prebuilt shaka binary and hurt librqbit's allocation-
 # heavy throughput. Codec parity re-verified on ffmpeg 9.0.1 (2026-09-08):

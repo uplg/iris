@@ -24,9 +24,8 @@ interface KeyLike {
 	altKey?: boolean;
 }
 
-/** The action for a key, or null (a key the player leaves to the page or the browser). Live:
- * no timeline, so no seeking and no speed. */
-export function actionFor(e: KeyLike, live = false): PlayerAction | null {
+/** The action for a key, or null (a key the player leaves to the page or the browser). */
+export function actionFor(e: KeyLike): PlayerAction | null {
 	if (e.ctrlKey || e.metaKey || e.altKey) return null;
 	const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 	switch (k) {
@@ -35,10 +34,10 @@ export function actionFor(e: KeyLike, live = false): PlayerAction | null {
 			return { kind: 'toggle-play' };
 		case 'ArrowLeft':
 		case 'j':
-			return live ? null : { kind: 'seek-by', seconds: -SEEK_STEP };
+			return { kind: 'seek-by', seconds: -SEEK_STEP };
 		case 'ArrowRight':
 		case 'l':
-			return live ? null : { kind: 'seek-by', seconds: SEEK_STEP };
+			return { kind: 'seek-by', seconds: SEEK_STEP };
 		case 'ArrowUp':
 			return { kind: 'volume-by', delta: VOLUME_STEP };
 		case 'ArrowDown':
@@ -54,13 +53,13 @@ export function actionFor(e: KeyLike, live = false): PlayerAction | null {
 		case '?':
 			return { kind: 'shortcuts' };
 		case '<':
-			return live ? null : { kind: 'speed-by', step: -1 };
+			return { kind: 'speed-by', step: -1 };
 		case '>':
-			return live ? null : { kind: 'speed-by', step: 1 };
+			return { kind: 'speed-by', step: 1 };
 		case 'Escape':
 			return { kind: 'escape' };
 		default:
-			if (!live && /^[0-9]$/.test(k)) return { kind: 'seek-to-fraction', fraction: Number(k) / 10 };
+			if (/^[0-9]$/.test(k)) return { kind: 'seek-to-fraction', fraction: Number(k) / 10 };
 			return null;
 	}
 }
@@ -80,32 +79,21 @@ export function ownedByControl(target: EventTarget | null, key: string): boolean
 }
 
 /** The list the « Keyboard shortcuts » panel shows. */
-export function shortcutList(live: boolean): { keys: string[]; does: string }[] {
-	const all = [
-		{ keys: ['Space', 'K'], does: 'Play or pause' },
-		...(live
-			? []
-			: [
-					{ keys: ['J', '←'], does: `Back ${SEEK_STEP} seconds` },
-					{ keys: ['L', '→'], does: `Forward ${SEEK_STEP} seconds` },
-					{ keys: ['0', '…', '9'], does: 'Go to 0% … 90% of the video' }
-				]),
-		{ keys: ['↑', '↓'], does: 'Volume up or down' },
-		{ keys: ['M'], does: 'Mute or unmute' },
-		{ keys: ['C'], does: 'Audio and subtitles' },
-		{ keys: ['F'], does: 'Full screen' },
-		{ keys: ['P'], does: 'Picture in picture' },
-		...(live
-			? []
-			: [
-					{ keys: ['<', '>'], does: 'Slower or faster' },
-					{ keys: ['T'], does: 'Theater mode' }
-				]),
-		{ keys: ['?'], does: 'This list' },
-		{ keys: ['Esc'], does: 'Close a panel' }
-	];
-	return all;
-}
+export const SHORTCUTS: readonly { keys: string[]; does: string }[] = [
+	{ keys: ['Space', 'K'], does: 'Play or pause' },
+	{ keys: ['J', '←'], does: `Back ${SEEK_STEP} seconds` },
+	{ keys: ['L', '→'], does: `Forward ${SEEK_STEP} seconds` },
+	{ keys: ['0', '…', '9'], does: 'Go to 0% … 90% of the video' },
+	{ keys: ['↑', '↓'], does: 'Volume up or down' },
+	{ keys: ['M'], does: 'Mute or unmute' },
+	{ keys: ['C'], does: 'Audio and subtitles' },
+	{ keys: ['F'], does: 'Full screen' },
+	{ keys: ['P'], does: 'Picture in picture' },
+	{ keys: ['<', '>'], does: 'Slower or faster' },
+	{ keys: ['T'], does: 'Theater mode' },
+	{ keys: ['?'], does: 'This list' },
+	{ keys: ['Esc'], does: 'Close a panel' }
+];
 
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
