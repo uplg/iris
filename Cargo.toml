@@ -57,7 +57,7 @@ tower-http = { version = "0.7.1", features = [
   "set-header",
   "normalize-path",
 ] }
-http = "1.5.0"
+http = "1.6.0"
 reqwest = { version = "0.13.5", default-features = false, features = [
   "json",
   "query",
@@ -77,8 +77,8 @@ bytes = "1.12.2"
 webpki-root-certs = "1.0.12"
 
 # Serde / config
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 toml = "1.2.3"
 figment = { version = "0.10.19", features = ["toml", "env"] }
 
@@ -102,15 +102,15 @@ sqlx = { version = "0.9.1", default-features = false, features = [
 # Auth (latest stable)
 argon2 = "0.6.0"
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["aws_lc_rs"] }
-rand = "0.10.4"
+rand = "0.10.5"
 
 # Passkeys (optional second way in, next to passwords): same stack as
 # ariane/maison. `conditional-ui` = usernameless sign-in from autofill;
 # `webauthn-rs-proto` at the same version for the options it builds.
 # 0.6 replaced OpenSSL with RustCrypto, which brings rsa, pkcs1 and kbkdf
 # release candidates through crypto-glue (user's choice, 2026-10-31).
-webauthn-rs = { version = "0.6.2", default-features = false, features = ["conditional-ui"] }
-webauthn-rs-proto = "0.6.2"
+webauthn-rs = { version = "0.6.3", default-features = false, features = ["conditional-ui"] }
+webauthn-rs-proto = "0.6.3"
 # Software authenticator + client for end-to-end passkey tests.
 passkey = { version = "0.6.0", features = ["rust-crypto"] }
 
@@ -121,7 +121,7 @@ tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 
 # Utility
-chrono = { version = "0.4.45", default-features = false, features = ["std", "serde", "clock"] }
+chrono = { version = "0.4.46", default-features = false, features = ["std", "serde", "clock"] }
 uuid = { version = "1.29.3", features = ["v4", "serde"] }
 url = { version = "2.5.9", features = ["serde"] }
 # Raw-byte percent-encoding for BitTorrent announce query strings
@@ -141,7 +141,7 @@ base64 = "0.23.1"
 hex = "0.4.3"
 # statvfs (real free space under the download dir) without `unsafe`.
 rustix = { version = "1.1.6", features = ["fs"] }
-sha2 = "0.11.2"
+sha2 = "0.11.3"
 
 # Torrent / media
 # librqbit 9.x ships `client_name_and_version()` +
