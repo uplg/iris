@@ -15,7 +15,7 @@
 # and only the runtime stage is the target's. `deploy/ship.sh` builds
 # linux/amd64 from an Apple Silicon Mac this way, so the server compiles
 # nothing; a plain `docker build` (build = target) is unchanged.
-ARG EMSDK_VERSION=7.0.1
+ARG EMSDK_VERSION=7.0.5
 FROM --platform=$BUILDPLATFORM emscripten/emsdk:${EMSDK_VERSION} AS libav-builder
 ARG EMSDK_VERSION
 WORKDIR /build
@@ -114,7 +114,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache,sharing=locked \
 # Cross-compiling: `/triple` names the Rust target, and `/cross.env` (empty on
 # a native build, sourced by every cargo step) points cargo and the `cc` crate
 # at the target's C toolchain: aws-lc, ring and the bundled SQLite compile C.
-FROM --platform=$BUILDPLATFORM lukemathwalker/cargo-chef:0.1.78-rust-1.100.0-trixie AS chef
+FROM --platform=$BUILDPLATFORM lukemathwalker/cargo-chef:0.1.78-rust-1.100.1-trixie AS chef
 ARG BUILDARCH
 ARG TARGETARCH
 WORKDIR /app
