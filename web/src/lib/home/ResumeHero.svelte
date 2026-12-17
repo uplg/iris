@@ -53,9 +53,9 @@
 		{:else if resuming}
 			<a class="btn primary" href={watchHref(item.infohash, item.file_idx)}><Icon name="play" />Resume at {clock(item.position_seconds)}</a>
 		{:else}
-			<a class="btn primary" href={watchHref(item.infohash, item.file_idx)}
-				><Icon name="play" />{item.kind === 'tv' ? `Play ${nextName(item)}` : 'Play'}</a
-			>
+			<a class="btn primary" href={watchHref(item.infohash, item.file_idx)}>
+				<Icon name="play" />{item.kind === 'tv' ? `Play ${nextName(item)}` : 'Play'}
+			</a>
 		{/if}
 		{#if item.collection_id && item.kind === 'tv'}
 			<a class="btn" href="/collection/{item.collection_id}"><Icon name="list" />All episodes</a>

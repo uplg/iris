@@ -78,13 +78,15 @@
 							onclick={() => {
 								open = false;
 								chosen.set(false);
-							}}><Icon name="users" />Switch profile</button
+							}}
 						>
+							<Icon name="users" />Switch profile
+						</button>
 					{/if}
 					{#if asked}
-						<a class="btn" href="/account#friends-title" onclick={() => (open = false)}
-							><Icon name="users" />{plural(asked, 'friend request')}</a
-						>
+						<a class="btn" href="/account#friends-title" onclick={() => (open = false)}>
+							<Icon name="users" />{plural(asked, 'friend request')}
+						</a>
 					{/if}
 					<div class="row">
 						<a class="btn" href="/history" onclick={() => (open = false)}><Icon name="history" />History</a>

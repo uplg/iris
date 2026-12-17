@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.Pill
 import java.time.ZonedDateTime
 import androidx.activity.compose.BackHandler
@@ -147,6 +148,7 @@ fun SettingsScreen(
             onChangePassword = vm::changePassword,
             onSignOut = vm::signOut,
             onInterfaceSize = vm::setInterfaceSize,
+            onSoundOutput = vm::setSoundOutput,
             onOpenHistory = onOpenHistory,
             onOpenTorrents = onOpenTorrents,
             update = container.updates.actions(),
@@ -174,7 +176,7 @@ fun SettingsContent(
     var section by rememberSaveable { mutableStateOf(initialSection) }
     val railFocus = remember { FocusRequester() }
     var railFocused by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { runCatching { railFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { railFocus.requestFocus() } }
     val sectionFocus = remember { FocusRequester() }
     var dialogWasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(state.dialog == null) {
@@ -183,7 +185,7 @@ fun SettingsContent(
         } else if (dialogWasOpen) {
             dialogWasOpen = false
             withFrameNanos { }
-            runCatching { sectionFocus.requestFocus() }
+            bestEffort { sectionFocus.requestFocus() }
         }
     }
     BackHandler(enabled = state.dialog == null) {

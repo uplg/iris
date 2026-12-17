@@ -73,8 +73,10 @@
 						onclick={() => {
 							open = false;
 							onconfirm();
-						}}>{action}</AlertDialog.Action
+						}}
 					>
+						{action}
+					</AlertDialog.Action>
 				</div>
 			</div>
 		</AlertDialog.Content>

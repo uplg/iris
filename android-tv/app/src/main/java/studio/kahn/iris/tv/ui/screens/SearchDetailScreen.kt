@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.PosterAside
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
@@ -149,7 +150,7 @@ fun ReleaseContent(state: ReleaseUiState, grab: GrabUi, actions: ReleaseActions,
         withFrameNanos { }
         val back = opened?.let(openers::getValue)
         opened = null
-        if (back == null || runCatching { back.requestFocus() }.isFailure) runCatching { primary.requestFocus() }
+        if (back == null || runCatching { back.requestFocus() }.isFailure) bestEffort { primary.requestFocus() }
     }
 
     FooterLayout(

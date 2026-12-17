@@ -80,8 +80,10 @@
 				aria-pressed={show[key]}
 				aria-controls={id}
 				aria-label="{show[key] ? 'Hide' : 'Show'} {label.toLowerCase()}"
-				onclick={() => (show[key] = !show[key])}>{show[key] ? 'Hide' : 'Show'}</button
+				onclick={() => (show[key] = !show[key])}
 			>
+				{show[key] ? 'Hide' : 'Show'}
+			</button>
 		</div>
 		{#if hint}<p class="hint" id="{id}-hint">{hint}</p>{/if}
 		<p class="form-error" id="{id}-error">{errors[key] || (key === 'current' ? g.error : '')}</p>

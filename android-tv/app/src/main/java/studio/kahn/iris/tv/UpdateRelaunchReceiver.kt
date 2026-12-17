@@ -3,6 +3,7 @@ package studio.kahn.iris.tv
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import studio.kahn.iris.tv.data.bestEffort
 
  /**
   * Relaunch Iris right after an in-app update: `MY_PACKAGE_REPLACED`
@@ -18,6 +19,6 @@ class UpdateRelaunchReceiver : BroadcastReceiver() {
             ?: pm.getLaunchIntentForPackage(context.packageName)
             ?: return
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(launch) }
+        bestEffort { context.startActivity(launch) }
     }
 }

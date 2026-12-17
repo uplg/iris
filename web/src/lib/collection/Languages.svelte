@@ -125,9 +125,9 @@
 		<p class="form-error" role="alert">{g.error}</p>
 		<div class="actions end">
 			<button type="button" class="btn" onclick={close}>Cancel</button>
-			<button type="submit" class="btn primary" {...pending(g.is('save'))}
-				><Icon name="check" busy={g.is('save')} />Save for this series</button
-			>
+			<button type="submit" class="btn primary" {...pending(g.is('save'))}>
+				<Icon name="check" busy={g.is('save')} />Save for this series
+			</button>
 		</div>
 	</form>
 </Sheet>

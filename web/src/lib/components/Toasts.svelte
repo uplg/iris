@@ -39,8 +39,10 @@
 						const el = e.currentTarget.closest<HTMLElement>('.toast');
 						action.run();
 						leave(t.id, action, el);
-					}}>{action.label}</button
+					}}
 				>
+					{action.label}
+				</button>
 			{/if}
 			<button class="toast-close" aria-label="Close" onclick={(e) => leave(t.id, t.action, e.currentTarget.closest('.toast'))}>
 				<Icon name="x" />

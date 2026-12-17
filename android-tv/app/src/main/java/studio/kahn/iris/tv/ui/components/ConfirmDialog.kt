@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.theme.IrisColor
 import studio.kahn.iris.tv.ui.theme.IrisSize
 import studio.kahn.iris.tv.ui.theme.IrisSpace
@@ -67,13 +68,13 @@ fun DialogShell(
     }
 }
 
-/** [confirmLabel] (busy while [busy]) and Cancel, side by side. */
+/** [confirmLabel] (busy while [busy]) and Cancel, side by side; [confirmFocus] lands on the first. */
 @Composable
 fun DialogButtons(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
-    confirmModifier: Modifier = Modifier,
+    confirmFocus: FocusRequester? = null,
     busy: Boolean = false,
     busyText: String? = null,
 ) {
@@ -81,7 +82,7 @@ fun DialogButtons(
     // button wears a card-wide focus ring, which reads as a
     // giant highlight instead of a button.
     Row(horizontalArrangement = Arrangement.spacedBy(IrisSpace.s3)) {
-        ActionButton(confirmLabel, onConfirm, busy = busy, busyText = busyText, modifier = confirmModifier)
+        ActionButton(confirmLabel, onConfirm, busy = busy, busyText = busyText, modifier = if (confirmFocus != null) Modifier.focusRequester(confirmFocus) else Modifier)
         ActionButton("Cancel", onCancel, style = ActionStyle.Secondary)
     }
 }
@@ -101,9 +102,9 @@ fun ConfirmDialog(
     body: String? = null,
 ) {
     val confirmFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { confirmFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { confirmFocus.requestFocus() } }
     DialogShell(eyebrow, title, onCancel, body) {
-        DialogButtons(confirmLabel, onConfirm, onCancel, Modifier.focusRequester(confirmFocus))
+        DialogButtons(confirmLabel, onConfirm, onCancel, confirmFocus)
     }
 }
 
@@ -124,7 +125,7 @@ fun FormDialog(
     body: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { firstFocus.requestFocus() } }
     DialogShell(eyebrow, title, onCancel, body) {
         content()
         DialogButtons(confirmLabel, onConfirm, onCancel, busy = busy, busyText = busyText)

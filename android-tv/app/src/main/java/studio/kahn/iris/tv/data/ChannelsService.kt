@@ -135,13 +135,13 @@ class ChannelsService(private val context: Context) {
             channel.toContentValues(),
         ) ?: return -1
         val id = ContentUris.parseId(uri)
-        runCatching { TvContractCompat.requestChannelBrowsable(context, id) }
+        bestEffort { TvContractCompat.requestChannelBrowsable(context, id) }
         return id
     }
 
     private fun clearPrograms(channelId: Long) {
         val uri = TvContractCompat.buildPreviewProgramsUriForChannel(channelId)
-        runCatching { context.contentResolver.delete(uri, null, null) }
+        bestEffort { context.contentResolver.delete(uri, null, null) }
     }
 
     // Lint flags `PreviewProgram.Builder` setters as RestrictedApi because
@@ -172,7 +172,7 @@ class ChannelsService(private val context: Context) {
             .setWeight(weight)
         description?.let { builder.setDescription(it.take(160)) }
         posterUri?.let { builder.setPosterArtUri(it.toUri()) }
-        runCatching {
+        bestEffort {
             context.contentResolver.insert(
                 TvContractCompat.PreviewPrograms.CONTENT_URI,
                 builder.build().toContentValues(),

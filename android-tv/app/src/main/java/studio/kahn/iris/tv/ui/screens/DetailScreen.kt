@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.PosterAside
 import studio.kahn.iris.tv.ui.screens.library.DeleteReleaseDialog
 import androidx.compose.foundation.background
@@ -126,7 +127,7 @@ fun DetailContent(state: DetailUiState, actions: DetailActions) {
                         snapshotFlow { list.layoutInfo.visibleItemsInfo.any { it.index == item } }.first { it }
                         if (keys.focusLast()) return@LaunchedEffect
                     }
-                    runCatching { firstFile.requestFocus() }
+                    bestEffort { firstFile.requestFocus() }
                 }
                 val compact = layout.short
                 Row(

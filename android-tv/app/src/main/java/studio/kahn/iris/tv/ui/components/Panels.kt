@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.theme.IrisFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +50,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import kotlin.math.roundToInt
 import studio.kahn.iris.tv.ui.theme.IrisColor
 import studio.kahn.iris.tv.ui.theme.IrisLayout
 import studio.kahn.iris.tv.ui.theme.IrisShape
@@ -185,7 +204,7 @@ fun <T> PanelOptions(
     val own = remember { FocusRequester() }
     val focus = selectedFocus ?: own
     val target = selected?.takeIf { it in options } ?: options.firstOrNull()
-    if (focusOnOpen) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    if (focusOnOpen) LaunchedEffect(Unit) { bestEffort { focus.requestFocus() } }
     Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(IrisSpace.s1)) {
         options.forEach { option ->
             PanelOption(
@@ -206,7 +225,7 @@ fun <T> PanelOptions(
 @Composable
 fun PanelParagraphs(blocks: List<AnnotatedString>, style: TextStyle) {
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { first.requestFocus() } }
     blocks.forEachIndexed { i, block ->
         var focused by remember { mutableStateOf(false) }
         Text(
@@ -251,3 +270,80 @@ fun Modifier.dialogScrim(): Modifier = background(IrisColor.overlay)
 /** A centered dialog card on the [dialogScrim]: raised fill, a line, the panel radius. */
 fun Modifier.dialogCard(): Modifier = background(IrisColor.groundRaised, IrisShape.panel)
     .border(1.dp, IrisColor.line, IrisShape.panel)
+
+/**
+ * A slider inside a [SidePanel]: [value] from 0 to [max], said in [words] beside the bar (the
+ * bar alone says nothing). With the focus on it, ← and → move it one [step]: the panel keeps
+ * the D-pad inside, so the keys are free. A click or a drag on the bar picks a point, for a
+ * mouse or a finger.
+ */
+@Composable
+fun PanelSlider(
+    value: Int,
+    max: Int,
+    step: Int,
+    words: String,
+    onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val current by rememberUpdatedState(value)
+    val change by rememberUpdatedState(onChange)
+    val pick = { fraction: Float -> change(((fraction.coerceIn(0f, 1f) * max / step).roundToInt() * step).coerceIn(0, max)) }
+    FocusSurface(
+        onClick = {},
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = IrisSize.option)
+            .onPreviewKeyEvent { event ->
+                val by = when (event.key) {
+                    Key.DirectionLeft -> -step
+                    Key.DirectionRight -> step
+                    else -> return@onPreviewKeyEvent false
+                }
+                if (event.type == KeyEventType.KeyDown) change((current + by).coerceIn(0, max))
+                true
+            }
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), 0f..max.toFloat(), max / step - 1)
+                stateDescription = words
+                setProgress { target ->
+                    pick(target / max)
+                    true
+                }
+            },
+        shape = IrisShape.card,
+        contentAlignment = Alignment.CenterStart,
+    ) { focused ->
+        Row(
+            Modifier.padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(IrisSpace.s3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(words, style = IrisType.control, maxLines = 1, modifier = Modifier.widthIn(min = 56.dp))
+            val fill = if (focused) IrisColor.ground else IrisColor.accent
+            val track = if (focused) IrisColor.inkMutedOnInk else IrisColor.line
+            Canvas(
+                Modifier
+                    .weight(1f)
+                    .height(IrisSize.option)
+                    .pointerInput(Unit) { detectTapGestures { offset -> pick(offset.x / size.width) } }
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures { change, _ ->
+                            change.consume()
+                            pick(change.position.x / size.width)
+                        }
+                    },
+            ) {
+                val thumb = 8.dp.toPx()
+                val height = 5.dp.toPx()
+                val y = (size.height - height) / 2f
+                val radius = CornerRadius(height / 2f)
+                val span = size.width - 2 * thumb
+                val x = thumb + span * (value.toFloat() / max).coerceIn(0f, 1f)
+                drawRoundRect(track, Offset(thumb, y), Size(span, height), radius)
+                drawRoundRect(fill, Offset(thumb, y), Size(x - thumb, height), radius)
+                drawCircle(fill, radius = thumb, center = Offset(x, size.height / 2f))
+            }
+        }
+    }
+}

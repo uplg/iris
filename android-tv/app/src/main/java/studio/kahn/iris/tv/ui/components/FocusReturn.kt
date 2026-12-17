@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import studio.kahn.iris.tv.data.bestEffort
 
 /**
  * Where focus comes back to on a screen: the item left when coming back (from a dialog, a
@@ -90,7 +91,7 @@ fun rememberFocusReturn(initial: String? = null, fallback: FocusRequester? = nul
         if (asked == null) return@LaunchedEffect
         withFrameNanos { }
         val keys = focus.take() ?: return@LaunchedEffect
-        if (!focus.focus(keys) && fallback != null) runCatching { fallback.requestFocus() }
+        if (!focus.focus(keys) && fallback != null) bestEffort { fallback.requestFocus() }
     }
     return focus
 }

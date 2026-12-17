@@ -45,8 +45,10 @@
 					<a
 						class={[group.solo && 'card-link']}
 						href={watchHref(it.infohash, it.file_idx)}
-						aria-label="Play {group.solo ? name : `${group.title}, ${name}`}">{name}</a
+						aria-label="Play {group.solo ? name : `${group.title}, ${name}`}"
 					>
+						{name}
+					</a>
 				{:else if group.solo && collections && group.collectionId}
 					<a class="card-link" href="/collection/{group.collectionId}">{name}</a>
 				{:else}
@@ -100,8 +102,10 @@
 							class="btn ghost"
 							aria-label="Hide {group.title} from friends"
 							{...pending(g.is(`hide:${group.key}`))}
-							onclick={() => g.run(() => onhide(group.items[0]), undefined, `hide:${group.key}`)}>Hide from friends</button
+							onclick={() => g.run(() => onhide(group.items[0]), undefined, `hide:${group.key}`)}
 						>
+							Hide from friends
+						</button>
 					{/if}
 					{#if onremove}
 						<ConfirmDialog

@@ -4,9 +4,10 @@
      range — a <domain> entry is a host name, so "192.168.0.0/16" matched
      nothing and every LAN server was unreachable — hence cleartext is allowed
      for the server address the user types. The public deployment and the
-     update download (synthe.se) are HTTPS anyway. -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+     update download (synthe.se) are HTTPS anyway. Lint's InsecureBaseConfiguration
+     is that choice, made on purpose. -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

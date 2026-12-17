@@ -66,9 +66,9 @@
 					<Mascot name={p.name} /><span>{p.name}</span>
 					{#snippet end()}
 						{#if !p.current}
-							<button class="btn" {...pending(g.is(`enter:${p.id}`))} onclick={() => g.run(() => enter(p), undefined, `enter:${p.id}`)}
-								>Switch</button
-							>
+							<button class="btn" {...pending(g.is(`enter:${p.id}`))} onclick={() => g.run(() => enter(p), undefined, `enter:${p.id}`)}>
+								Switch
+							</button>
 						{/if}
 						{#if !p.main && !p.current}
 							<ConfirmDialog

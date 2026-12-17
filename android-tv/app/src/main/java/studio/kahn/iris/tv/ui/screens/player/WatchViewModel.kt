@@ -180,6 +180,11 @@ class WatchViewModel(
 
     private var setupJob: Job? = null
 
+    /** The player's volume on this device, 0 to 100. */
+    val volume: StateFlow<Int> = container.playerVolume
+
+    fun setVolume(percent: Int) = container.setPlayerVolume(percent)
+
     init {
         viewModelScope.launch {
             serverUrl.value = container.sessionStore.serverUrl.first()

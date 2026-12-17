@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.theme.IrisColor
 import studio.kahn.iris.tv.ui.theme.IrisSpace
 import studio.kahn.iris.tv.ui.theme.IrisType
@@ -50,7 +51,7 @@ fun NoticeLine(
         return
     }
     val close = remember { FocusRequester() }
-    LaunchedEffect(notice, detail) { if (takeFocus) runCatching { close.requestFocus() } }
+    LaunchedEffect(notice, detail) { if (takeFocus) bestEffort { close.requestFocus() } }
     FramedBlock(
         modifier
             .fillMaxWidth()

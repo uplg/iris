@@ -189,8 +189,8 @@ fun TvHeader(
                             accountName,
                             focused,
                             updateAvailable,
-                            ink?.words,
-                            Modifier
+                            ink = ink?.words,
+                            modifier = Modifier
                                 .padding(start = 3.dp, end = 12.dp)
                                 .clearAndSetSemantics {
                                     contentDescription = if (updateAvailable) {
@@ -228,7 +228,7 @@ private fun OverBackdrop(backdrop: HeaderBackdrop?, content: @Composable (ink: H
 }
 
 @Composable
-private fun Account(name: String, focused: Boolean, update: Boolean, ink: Color? = null, modifier: Modifier = Modifier) {
+private fun Account(name: String, focused: Boolean, update: Boolean, modifier: Modifier = Modifier, ink: Color? = null) {
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(IrisSpace.s2),

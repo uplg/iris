@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens.settings
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.Mascot
 import studio.kahn.iris.tv.data.ProfileView
 import studio.kahn.iris.tv.data.PersonView
@@ -51,6 +52,8 @@ import studio.kahn.iris.tv.ui.update.UpdateButton
 import studio.kahn.iris.tv.ui.update.UpdateProgress
 import studio.kahn.iris.tv.data.DeviceView
 import studio.kahn.iris.tv.data.InterfaceSize
+import studio.kahn.iris.tv.data.SoundOutput
+import studio.kahn.iris.tv.data.chipWords
 import studio.kahn.iris.tv.ui.components.ActionButton
 import studio.kahn.iris.tv.ui.components.ActionSize
 import studio.kahn.iris.tv.ui.components.ActionStyle
@@ -105,6 +108,7 @@ class SettingsActions(
     val onChangePassword: (current: String, next: String) -> Unit = { _, _ -> },
     val onSignOut: () -> Unit = {},
     val onInterfaceSize: (InterfaceSize) -> Unit = {},
+    val onSoundOutput: (SoundOutput) -> Unit = {},
     val onOpenHistory: () -> Unit = {},
     val onOpenTorrents: () -> Unit = {},
     val update: UpdateActions = UpdateActions(),
@@ -112,12 +116,13 @@ class SettingsActions(
 
 /** What this TV runs, for "This TV" (fixed in screenshots). */
 @Immutable
-data class TvFacts(val iris: String, val device: String, val android: String) {
+data class TvFacts(val iris: String, val device: String, val android: String, val chip: String) {
     companion object {
         fun current() = TvFacts(
             iris = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · build ${BuildConfig.BUILD_STAMP}",
             device = "${Build.MANUFACTURER} ${Build.MODEL}",
             android = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            chip = chipWords.ifBlank { "Unknown" },
         )
     }
 }
@@ -339,7 +344,7 @@ private fun DevicesSection(state: SettingsUiState, actions: SettingsActions, now
         LaunchedEffect(state.waitingForDevice) {
             if (!state.waitingForDevice && stopFocused) {
                 stopFocused = false
-                runCatching { pairFocus.requestFocus() }
+                bestEffort { pairFocus.requestFocus() }
             }
         }
         ActionButton(
@@ -487,6 +492,7 @@ private fun ThisTvSection(state: SettingsUiState, actions: SettingsActions, fact
     val layout = IrisLayout.current
     Column(verticalArrangement = Arrangement.spacedBy(IrisSpace.s8)) {
         InterfaceSizeGroup(state.interfaceSize, actions.onInterfaceSize)
+        SoundGroup(state.soundOutput, actions.onSoundOutput)
         SettingsGroup("This TV", "What to tell whoever helps you when something goes wrong.") {
             SettingRow(
                 "Server",
@@ -499,7 +505,26 @@ private fun ThisTvSection(state: SettingsUiState, actions: SettingsActions, fact
                 FactRow("Iris", facts.iris)
                 FactRow("Device", facts.device)
                 FactRow("Android", facts.android)
+                FactRow("Chip", facts.chip)
                 FactRow("Screen", "${layout.width.value.toInt()} × ${layout.height.value.toInt()} dp")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SoundGroup(current: SoundOutput, onChoose: (SoundOutput) -> Unit) {
+    SettingsGroup(
+        "Sound",
+        "For a film in 5.1 whose dialogue is missing on this TV: Stereo mixes every channel into two, dialogue included. Surround sends them all, for an AV receiver. Applies from the next video.",
+    ) {
+        FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(IrisSpace.s2),
+            verticalArrangement = Arrangement.spacedBy(IrisSpace.s2),
+        ) {
+            SoundOutput.entries.forEach { output ->
+                Pill(output.label, selected = output == current, onClick = { onChoose(output) }, role = Role.RadioButton)
             }
         }
     }

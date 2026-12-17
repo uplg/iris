@@ -82,14 +82,18 @@
 							<button
 								class="btn primary"
 								{...pending(g.is(`accept:${p.id}`))}
-								onclick={() => act(`accept:${p.id}`, () => friends.accept(p.id), `You and ${p.name} are friends.`)}>Accept</button
+								onclick={() => act(`accept:${p.id}`, () => friends.accept(p.id), `You and ${p.name} are friends.`)}
 							>
+								Accept
+							</button>
 							<button
 								class="btn ghost"
 								aria-label="Decline {p.name}"
 								{...pending(g.is(`decline:${p.id}`))}
-								onclick={() => act(`decline:${p.id}`, () => friends.decline(p.id), `Request from ${p.name} declined.`)}>Decline</button
+								onclick={() => act(`decline:${p.id}`, () => friends.decline(p.id), `Request from ${p.name} declined.`)}
 							>
+								Decline
+							</button>
 						{/snippet}
 					</ListRow>
 				{/each}
@@ -128,8 +132,10 @@
 								class="btn ghost"
 								aria-label="Take back the request to {p.name}"
 								{...pending(g.is(`back:${p.id}`))}
-								onclick={() => act(`back:${p.id}`, () => friends.remove(p.id), `Request to ${p.name} taken back.`)}>Take back</button
+								onclick={() => act(`back:${p.id}`, () => friends.remove(p.id), `Request to ${p.name} taken back.`)}
 							>
+								Take back
+							</button>
 						{/snippet}
 					</ListRow>
 				{/each}
@@ -182,8 +188,10 @@
 								class="btn ghost"
 								aria-label="Show {h.title} to friends again"
 								{...pending(g.is(`show:${h.title}`))}
-								onclick={() => showAgain(h)}>Show again</button
+								onclick={() => showAgain(h)}
 							>
+								Show again
+							</button>
 						{/snippet}
 					</ListRow>
 				{/each}

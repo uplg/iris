@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-17
+
+> On the TV, the player has its own volume and its controls leave by themselves, and a box that lost the dialogue of 5.1 films plays it again.
+
 ### Added
+
+- **TV, player volume**: a slider at the top of "Audio and subtitles", 0 to
+  100% in steps of 5 ("Muted" at 0). ← and → move it, a click or a drag picks
+  a point. It only turns the player down (the remote's volume stays the
+  TV's) and is kept per device.
+- **TV, Settings → This TV → Sound**: Automatic, Stereo or Surround, for a
+  film in 5.1. Stereo has the player mix every channel into two itself;
+  Surround sends them all, as before. Automatic does the stereo mix only on
+  a box known to need it (see Fixed) and changes nothing anywhere else.
+  "This TV" also says the box's chip.
 
 - **ZXX CLUB tracker**: francophone general tracker, searched through its
   Torznab feed, and a grab still downloads after a server restart. Its API
@@ -32,6 +46,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Torznab layer no longer reads a TMDB id out of Memphis's `<comments>`
   links.
 - `just rehearsal-fetch` / `just rehearsal` (the local copy of production).
+
+### Changed
+
+- **TV, player controls**: they leave by themselves 4 seconds after the last
+  key, click or pointer move while the film plays, the focus in the buttons
+  included (they used to stay there until Back). They stay while paused, at
+  the end, and under a panel, a dialog or an error. Moving a mouse shows
+  them, as a key does.
+- **Dependencies**: cargo update (tokio 1.54.2, rustls 0.23.49, tracing
+  0.1.45); Svelte 5.61.1, SvelteKit 3.5.3, Vite 8.4.4, bits-ui 2.24.1,
+  TanStack Query 6.4.11, mediabunny 1.66.8, hevc.js 1.9.3, oxlint 1.98,
+  oxfmt 0.83 (28 files reformatted); on the TV, Kotlin 2.5.0, Gradle 9.9.4,
+  the Compose BOM 2026.12.00, core-ktx 1.20.0, Coil 3.7.0, Roborazzi 1.82.0.
+  Kotlin 2.5 warns about an ignored `runCatching`: those 47 calls go through
+  `bestEffort`.
+
+### Fixed
+
+- **TV, a 5.1 film with no dialogue on a Rockchip RK3328 / RK3318 box**: the
+  player handed Android the six decoded channels and the box played the two
+  front ones only, so the centre channel, the dialogue, was gone. On those
+  boxes the player now mixes down to stereo itself, with Android's own
+  coefficients. Media3 1.11.1's ready-made stereo tables are not used: they
+  scramble the channels of anything above stereo.
 
 ## [1.7.2] - 2026-11-29
 
@@ -1542,7 +1580,8 @@ inside]` over `[type icons (all/movie/series) | one cycling sort pill
 
 - Initial prototype line (`alpha` … `alpha4`): the first end-to-end Iris builds.
 
-[Unreleased]: https://github.com/uplg/iris/compare/1.7.2...HEAD
+[Unreleased]: https://github.com/uplg/iris/compare/1.8.0...HEAD
+[1.8.0]: https://github.com/uplg/iris/compare/1.7.2...1.8.0
 [1.7.2]: https://github.com/uplg/iris/compare/1.7.1...1.7.2
 [1.7.1]: https://github.com/uplg/iris/compare/1.7.0...1.7.1
 [1.7.0]: https://github.com/uplg/iris/compare/1.6.4...1.7.0

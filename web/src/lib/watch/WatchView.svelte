@@ -491,9 +491,9 @@
 
 			<div class="under">
 				<div class="actions">
-					<button class="btn theater-btn" type="button" aria-pressed={theater} aria-keyshortcuts="t" onclick={toggleTheater}
-						>Theater mode <kbd>T</kbd></button
-					>
+					<button class="btn theater-btn" type="button" aria-pressed={theater} aria-keyshortcuts="t" onclick={toggleTheater}>
+						Theater mode <kbd>T</kbd>
+					</button>
 					<a class="btn" href={torrents.downloadUrl(infohash, fileIdx)} download={name}><Icon name="download" />Download</a>
 					<a class="btn ghost" href="/library"><Icon name="library" />Library</a>
 				</div>
@@ -586,8 +586,10 @@
 											void qc.invalidateQueries({ queryKey: KEYS.episodeContext(infohash, fileIdx) });
 										}
 									);
-								}}><Icon name="download" busy={prepare.is()} />Prepare</button
+								}}
 							>
+								<Icon name="download" busy={prepare.is()} />Prepare
+							</button>
 						</div>
 					</div>
 				</Dialog.Content>
