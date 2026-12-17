@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.theme.IrisSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +91,7 @@ fun SetupContent(
     val emailFocus = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     // The person came here to type: the email field is where they start.
-    LaunchedEffect(Unit) { runCatching { emailFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { emailFocus.requestFocus() } }
     val next = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) })
     Column(
         Modifier

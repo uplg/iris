@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.ActionButton
 import studio.kahn.iris.tv.ui.components.ActionStyle
 import studio.kahn.iris.tv.ui.components.Artwork
@@ -77,7 +78,7 @@ fun GettingReadyContent(
     val first = remember { FocusRequester() }
     val problem = ui.readiness.problem
     // The buttons change with the problem and with a failed regrab: the focus follows.
-    LaunchedEffect(ui.gone, problem?.title, ui.regrabFailed) { runCatching { first.requestFocus() } }
+    LaunchedEffect(ui.gone, problem?.title, ui.regrabFailed) { bestEffort { first.requestFocus() } }
     Box(
         modifier
             .fillMaxSize()

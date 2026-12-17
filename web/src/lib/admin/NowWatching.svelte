@@ -65,9 +65,9 @@
 								<Icon name={STATES[state].icon} size={12} />{STATES[state].word}{#if state === 'stalled'}&nbsp;for {silence(s)}{/if}
 							</span>
 						</p>
-						<a class="card-link title" href={s.collection_id ? `/collection/${s.collection_id}` : watchHref(s.infohash, s.file_idx)}
-							>{name.title}</a
-						>
+						<a class="card-link title" href={s.collection_id ? `/collection/${s.collection_id}` : watchHref(s.infohash, s.file_idx)}>
+							{name.title}
+						</a>
 						{#if name.detail}<p class="detail">{name.detail}</p>{/if}
 						<div class="progress">
 							<p class="how">

@@ -117,6 +117,7 @@ object IrisCaps {
     fun warmUp() {
         decoders
         hardwareAv1Main10
+        chipWords
     }
 
     fun headerValue(): String {
@@ -133,6 +134,49 @@ object IrisCaps {
             )
         return parts.joinToString("; ")
     }
+}
+
+/**
+ * Chips whose Android plays 5.1 PCM by keeping the two front channels: the centre one, the
+ * dialogue, is gone (a Rockchip RK3328 box and its RK3318 sibling, HDMI to a stereo TV).
+ * Nothing Android reports tells such a box from a sound one, hence a list.
+ */
+private val CHIPS_LOSING_CENTRE = listOf("rk3328", "rk3318")
+
+/**
+ * Boxes on those chips whose build never names the chip: every Rockchip build calls its
+ * hardware `rk30board`, so the model says which one it is (the MX10 is an RK3328; the MX10 Pro,
+ * an Allwinner, has another hardware name).
+ */
+private val ROCKCHIP_MODELS_LOSING_CENTRE = listOf("mx10")
+
+fun losesCentreChannel(chip: String): Boolean {
+    val words = chip.lowercase()
+    return CHIPS_LOSING_CENTRE.any { it in words } ||
+        ("rk30board" in words && ROCKCHIP_MODELS_LOSING_CENTRE.any { it in words })
+}
+
+/**
+ * Everything this box says about its chip, in one line: the SoC model where Android gives it
+ * (API 31), the platform its build was made for (`ro.board.platform`: `rk3328` on a Rockchip
+ * build, whose other names only say `rk30board`), the build's board, hardware, device, product
+ * and model names, and the kernel's own `Hardware` line.
+ */
+val chipWords: String by lazy {
+    val soc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else null
+    val platform = bestEffort {
+        val getprop = ProcessBuilder("getprop", "ro.board.platform").redirectErrorStream(true).start()
+        getprop.inputStream.bufferedReader().use { it.readLine() }?.trim()
+    }
+    val kernel = bestEffort {
+        java.io.File("/proc/cpuinfo").useLines { lines ->
+            lines.firstOrNull { it.startsWith("Hardware") }?.substringAfter(':')?.trim()
+        }
+    }
+    listOfNotNull(soc, platform, Build.BOARD, Build.HARDWARE, Build.DEVICE, Build.PRODUCT, Build.MODEL, kernel)
+        .filter { it.isNotBlank() && it != Build.UNKNOWN }
+        .distinct()
+        .joinToString(" · ")
 }
 
 /** Header name. Lower-cased per RFC 7230 — Iris-Caps is treated case-

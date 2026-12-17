@@ -33,6 +33,7 @@ import studio.kahn.iris.tv.data.LanguageOption
 import studio.kahn.iris.tv.data.LinkRequest
 import studio.kahn.iris.tv.data.PasskeyView
 import studio.kahn.iris.tv.data.InterfaceSize
+import studio.kahn.iris.tv.data.SoundOutput
 import studio.kahn.iris.tv.data.PlaybackPrefsResponse
 import studio.kahn.iris.tv.data.PreferencesResponse
 import studio.kahn.iris.tv.data.UpdatePlaybackPrefs
@@ -134,6 +135,8 @@ data class SettingsUiState(
     val nameChanges: Int = 0,
     /** How big the interface draws on this device. */
     val interfaceSize: InterfaceSize = InterfaceSize.Default,
+    /** What the player does with a surround track on this device. */
+    val soundOutput: SoundOutput = SoundOutput.Auto,
 ) {
     /** The sections of this profile: the password and passkeys stay with the main one. */
     val sections: List<SettingsSection>
@@ -186,11 +189,19 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.prefsStore.interfaceSize.collect { size -> mutable.update { it.copy(interfaceSize = size) } }
         }
+        viewModelScope.launch {
+            container.soundOutput.collect { output -> mutable.update { it.copy(soundOutput = output) } }
+        }
     }
 
     /** Kept on this device; the whole app redraws at it as soon as it is stored. */
     fun setInterfaceSize(size: InterfaceSize) {
         viewModelScope.launch { container.prefsStore.setInterfaceSize(size) }
+    }
+
+    /** Kept on this device; the next video plays with it. */
+    fun setSoundOutput(output: SoundOutput) {
+        viewModelScope.launch { container.prefsStore.setSoundOutput(output) }
     }
 
     private suspend fun api(): IrisApi = container.api()

@@ -6,9 +6,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -56,6 +59,12 @@ interface AppContainer {
      * UI until the user installs a newer APK.
      */
     val clientOutdated: StateFlow<Boolean>
+    /** [PrefsStore.soundOutput], read eagerly from launch: a player is built with its value. */
+    val soundOutput: StateFlow<SoundOutput>
+    /** The player's volume on this device, 0 to 100. */
+    val playerVolume: StateFlow<Int>
+    /** Heard at once; stored behind, so a held key never reads a value not yet written. */
+    fun setPlayerVolume(percent: Int)
     fun apiFor(baseUrl: String): IrisApi
 }
 
@@ -76,6 +85,20 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val channels: ChannelsService = ChannelsService(context.applicationContext)
     override val applicationScope: CoroutineScope =
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    override val soundOutput: StateFlow<SoundOutput> =
+        prefsStore.soundOutput.stateIn(applicationScope, SharingStarted.Eagerly, SoundOutput.Auto)
+    private val volume = MutableStateFlow(PLAYER_VOLUME_FULL)
+    override val playerVolume: StateFlow<Int> = volume.asStateFlow()
+
+    init {
+        applicationScope.launch { volume.value = prefsStore.playerVolume.first() }
+    }
+
+    override fun setPlayerVolume(percent: Int) {
+        val next = percent.coerceIn(0, PLAYER_VOLUME_FULL)
+        volume.value = next
+        applicationScope.launch { prefsStore.setPlayerVolume(next) }
+    }
 
     private val json = Json {
         // Backward-compat guarantees for shipping APKs in the wild:

@@ -73,9 +73,9 @@
 						<div class="actions">
 							{#if c.kind === 'movie' && main}
 								{@const action = verb(t, main.index)}
-								<a class="btn primary" href={watchHref(t.infohash, main.index)} aria-label="{action}: {nameOf(t)}"
-									><Icon name="play" size={16} />{action}</a
-								>
+								<a class="btn primary" href={watchHref(t.infohash, main.index)} aria-label="{action}: {nameOf(t)}">
+									<Icon name="play" size={16} />{action}
+								</a>
 							{/if}
 							{#if t.can_delete}
 								<ConfirmDialog

@@ -19,6 +19,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.theme.IrisSpace
 
 /**
@@ -51,7 +52,7 @@ fun <T> ActionSheet(
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { first.requestFocus() } }
     var waiting by remember { mutableStateOf<T?>(null) }
     var seen by remember { mutableStateOf(false) }
     val pending = waiting

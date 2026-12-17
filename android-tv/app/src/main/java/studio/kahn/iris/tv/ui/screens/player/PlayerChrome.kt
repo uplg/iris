@@ -2,6 +2,7 @@
 
 package studio.kahn.iris.tv.ui.screens.player
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.StageErrorCard
 import studio.kahn.iris.tv.ui.format.clockTime
 import java.time.Instant
@@ -33,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -61,7 +64,7 @@ enum class ChromeMode {
     Hidden,
     /** Shown, focus stays on the picture: ←/→ seek, OK plays or pauses, it hides by itself while playing. */
     Peek,
-    /** Focus is in the buttons: it stays until Back or ↑. */
+    /** Focus is in the buttons: Back hides it, ↑ gives ←/→ back to seeking; it hides by itself while playing. */
     Engaged,
 }
 
@@ -89,6 +92,17 @@ class ChromeState {
 
 private const val AUTO_HIDE_MS = 4_000L
 
+/** A moving mouse counts as an interaction this often at most, not on every event. */
+private const val POINTER_PEEK_MS = 250L
+
+/**
+ * Whether the chrome leaves by itself, [AUTO_HIDE_MS] after the last key, click or pointer
+ * move: only over a playing picture, wherever the focus is (the buttons included). It stays
+ * while paused, at the end, and under a panel, a dialog or an error ([held]).
+ */
+internal fun hidesByItself(mode: ChromeMode, panel: PlayerPanel, playing: Boolean, held: Boolean): Boolean =
+    mode != ChromeMode.Hidden && panel == PlayerPanel.None && playing && !held
+
 /**
  * The player's chrome over [PlayerStage]: the controls, the side panels, the
  * "prepare it?" prompt and an error notice, and the remote's keys.
@@ -97,9 +111,10 @@ private const val AUTO_HIDE_MS = 4_000L
  * hands every key here first ([PlayerKeyRouter]): ←/→ seek 10 s (held: faster,
  * committed on release), OK plays or pauses, ↓ moves into the buttons, ↑
  * shows the bar, Back hides ([hideOnBack], then leaves). Media keys work in every mode; the
- * MediaSession takes them when the app is not in front. Auto-hide only in
- * Peek while playing, never with the focus in the buttons or a panel open.
+ * MediaSession takes them when the app is not in front. Auto-hide while
+ * playing ([hidesByItself]), never under a panel.
  * Touch: a tap on the picture shows or hides, the buttons tap, the bar drags.
+ * Mouse: moving it shows the chrome, as a key does.
  */
 @Composable
 fun PlayerChrome(
@@ -119,6 +134,7 @@ fun PlayerChrome(
     val notice by vm.notice.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val sideTitle by vm.sideTitle.collectAsStateWithLifecycle()
+    val volume by vm.volume.collectAsStateWithLifecycle()
     val probe = vm.setup.collectAsStateWithLifecycle().value?.probe
 
     val next = episodeContext?.next
@@ -153,7 +169,7 @@ fun PlayerChrome(
     fun disengage() {
         chrome.mode = ChromeMode.Peek
         chrome.touched++
-        runCatching { rootFocus.requestFocus() }
+        bestEffort { rootFocus.requestFocus() }
     }
 
     // The end with nowhere to go but Next or Back: the buttons, on Next.
@@ -163,16 +179,19 @@ fun PlayerChrome(
     LaunchedEffect(chrome.mode, chrome.engageOnNext) {
         if (chrome.mode == ChromeMode.Engaged) {
             val target = if (chrome.engageOnNext) buttonFocus.next else buttonFocus.play
-            if (runCatching { target.requestFocus() }.isFailure) runCatching { buttonFocus.play.requestFocus() }
+            if (runCatching { target.requestFocus() }.isFailure) bestEffort { buttonFocus.play.requestFocus() }
         }
     }
-    LaunchedEffect(chrome.mode, chrome.panel, chrome.touched, playPause.showPlay) {
-        if (chrome.mode == ChromeMode.Peek && chrome.panel == PlayerPanel.None && !playPause.showPlay) {
+    val held = prepareOpen || errorShown || playback.ended
+    LaunchedEffect(chrome.mode, chrome.panel, chrome.touched, playPause.showPlay, held) {
+        if (hidesByItself(chrome.mode, chrome.panel, playing = !playPause.showPlay, held = held)) {
             delay(AUTO_HIDE_MS)
+            val fromButtons = chrome.mode == ChromeMode.Engaged
             chrome.mode = ChromeMode.Hidden
+            if (fromButtons) bestEffort { rootFocus.requestFocus() }
         }
     }
-    LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { rootFocus.requestFocus() } }
 
     val routerOn by rememberUpdatedState(routerActive)
     val durationOf: () -> Long = {
@@ -184,7 +203,11 @@ fun PlayerChrome(
                 chrome.peek()
                 return@handler true
             }
-            if (!routerOn) return@handler false
+            if (!routerOn) {
+                // In the buttons or a panel: the key is theirs, and it restarts the countdown.
+                if (event.action == KeyEvent.ACTION_DOWN) chrome.touched++
+                return@handler false
+            }
             onRemoteKey(event, chrome, player, durationOf(), togglePlay) { engage() }
         }
         PlayerKeyRouter.handler = mine
@@ -203,12 +226,26 @@ fun PlayerChrome(
     Box(
         Modifier
             .fillMaxSize()
-            .hideOnBack(chrome) { runCatching { rootFocus.requestFocus() } }
+            .hideOnBack(chrome) { bestEffort { rootFocus.requestFocus() } }
             .focusRequester(rootFocus)
             .focusable()
             .pointerInput(Unit) {
                 detectTapGestures {
                     if (chrome.mode == ChromeMode.Hidden) chrome.peek() else chrome.mode = ChromeMode.Hidden
+                }
+            }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    var last = 0L
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val at = event.changes.firstOrNull()?.uptimeMillis ?: continue
+                        val hovering = event.type == PointerEventType.Move && event.changes.none { it.pressed }
+                        if (hovering && at - last >= POINTER_PEEK_MS) {
+                            last = at
+                            chrome.peek()
+                        }
+                    }
                 }
             },
     ) {
@@ -267,6 +304,8 @@ fun PlayerChrome(
                 keptFor = keptFor,
                 onChoose = { id -> player.choose(playback.tracks, id) },
                 onDismiss = { chrome.panel = PlayerPanel.None },
+                volume = volume,
+                onVolume = vm::setVolume,
             )
             PlayerPanel.Episodes -> EpisodesPanel(
                 title = sideTitle,
@@ -280,7 +319,7 @@ fun PlayerChrome(
         }
         LaunchedEffect(chrome.panel) {
             if (chrome.panel == PlayerPanel.None && chrome.mode == ChromeMode.Engaged) {
-                runCatching { buttonFocus.play.requestFocus() }
+                bestEffort { buttonFocus.play.requestFocus() }
             }
         }
 

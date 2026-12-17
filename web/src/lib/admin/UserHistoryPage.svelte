@@ -40,9 +40,9 @@
 </PageHead>
 {#if playing && live}
 	<p class="live">
-		<span class="chip accent"
-			><Icon name={live.state === 'playing' ? 'play' : 'pause'} size={12} />{live.state === 'playing' ? 'Playing now' : 'Paused now'}</span
-		>
+		<span class="chip accent">
+			<Icon name={live.state === 'playing' ? 'play' : 'pause'} size={12} />{live.state === 'playing' ? 'Playing now' : 'Paused now'}
+		</span>
 		<span>{playing}</span>
 	</p>
 {/if}

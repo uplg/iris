@@ -31,9 +31,9 @@
 		<span class="release" title={r.title}>{r.title}</span>
 		{#if what}<span class="meta">{what}</span>{/if}
 		{#if picture || swarm}
-			<span class="meta"
-				>{picture ?? ''}{#if picture && swarm}{' · '}{/if}<Swarm seeders={r.seeders} leechers={r.leechers} /></span
-			>
+			<span class="meta">
+				{picture ?? ''}{#if picture && swarm}{' · '}{/if}<Swarm seeders={r.seeders} leechers={r.leechers} />
+			</span>
 		{/if}
 		{#if owned}
 			<StatusLine tone="ok" text="In your library · plays from disk" />

@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import studio.kahn.iris.tv.data.ProfileView
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.FocusColors
 import studio.kahn.iris.tv.ui.components.FocusSurface
 import studio.kahn.iris.tv.ui.components.Mascot
@@ -36,7 +37,7 @@ private val MASCOT = 128.dp
 fun WhoIsWatching(profiles: List<ProfileView>, notice: Notice?, onPick: (ProfileView) -> Unit) {
     val first = remember { FocusRequester() }
     val current = profiles.firstOrNull { it.current } ?: profiles.first()
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { first.requestFocus() } }
     BackHandler { onPick(current) }
     Box(
         Modifier

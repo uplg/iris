@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.theme.IrisSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +138,7 @@ private fun PairingForm(
     val generateFocus = remember { FocusRequester() }
     // Focus the action, not the field: focusing the field would raise the
     // keyboard before the person asked for it.
-    LaunchedEffect(Unit) { runCatching { generateFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { generateFocus.requestFocus() } }
 
     Text("Pair this TV with your Iris account", style = IrisType.panel, color = IrisColor.ink)
     Text(
@@ -181,7 +182,7 @@ private fun PairingForm(
 @Composable
 private fun PairingCodeView(code: PairingCode, state: Loadable<PairingCode>?, onCancel: () -> Unit) {
     val cancelFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { cancelFocus.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { cancelFocus.requestFocus() } }
 
     Text("On your phone or computer, open", style = IrisType.body, color = IrisColor.inkMuted)
     Text(code.verificationUrl, style = IrisType.metaLarge, color = IrisColor.accent)

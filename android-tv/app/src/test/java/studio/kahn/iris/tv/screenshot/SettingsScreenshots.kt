@@ -93,7 +93,7 @@ class SettingsScreenshots {
         shareWatching = true,
     )
     private val update = UpdateState(installed = "1.5.0", installedCode = 33, latest = AppUpdater.VersionStatus.UpdateAvailable("1.6.0"), checking = false)
-    private val facts = TvFacts("1.5.0 (33) · build 20261006-1400", "Google Chromecast HD", "14 (API 34)")
+    private val facts = TvFacts("1.5.0 (33) · build 20261006-1400", "Google Chromecast HD", "14 (API 34)", "Amlogic S805X2 · boreal")
 
     @Composable
     private fun Settings(state: SettingsUiState = ready, section: SettingsSection, up: UpdateState = update) {

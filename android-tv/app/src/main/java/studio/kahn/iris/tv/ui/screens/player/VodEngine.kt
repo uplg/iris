@@ -51,6 +51,7 @@ import studio.kahn.iris.tv.data.SubtitlePick
 import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.data.buildMediaItem
 import studio.kahn.iris.tv.data.buildPlayer
+import studio.kahn.iris.tv.data.chipWords
 import studio.kahn.iris.tv.data.humanizePlaybackError
 import studio.kahn.iris.tv.data.isRemuxableError
 import studio.kahn.iris.tv.data.serverBase
@@ -257,6 +258,7 @@ fun VodEngine(
                 container.mediaOkHttpClient,
                 preferPlatformAv1 = av1HardwareFits,
                 forcedText = forcedText,
+                mixToStereo = container.soundOutput.value.mixesToStereo(chipWords),
             ),
             ExoPlayer::release,
         )
@@ -282,6 +284,7 @@ fun VodEngine(
     val durationOf: () -> Long? = { filmDurationMs.takeIf { it > 0 } ?: player.duration.takeIf { it > 0 } }
 
     LaunchedEffect(player) { out.resetTracks() }
+    LaunchedEffect(player) { container.playerVolume.collect { player.volume = it / 100f } }
     LaunchedEffect(player, portionReady) {
         if (!portionReady) return@LaunchedEffect
         // Never starts behind Home or the screensaver: it waits for the screen.

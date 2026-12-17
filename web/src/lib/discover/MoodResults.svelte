@@ -23,9 +23,9 @@
 	<BackLink href="/discover?kind={kind}" label="All moods" />
 	<div class="head">
 		<h2 id="{id}-title" class="group-title">{label}</h2>
-		{#if results.data}<span class="hint"
-				>{plural(items.length, kind === 'tv' ? 'series' : 'movie', kind === 'tv' ? 'series' : 'movies')}</span
-			>{/if}
+		{#if results.data}<span class="hint">
+				{plural(items.length, kind === 'tv' ? 'series' : 'movie', kind === 'tv' ? 'series' : 'movies')}
+			</span>{/if}
 	</div>
 	<Loaded
 		value={loadable(results)}

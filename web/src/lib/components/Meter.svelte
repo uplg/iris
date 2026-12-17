@@ -23,8 +23,10 @@
 		aria-valuemin={0}
 		aria-valuemax={100}
 		aria-valuenow={pct}
-		aria-valuetext={percent(pct)}><span style:width="{pct}%"></span></span
+		aria-valuetext={percent(pct)}
 	>
+		<span style:width="{pct}%"></span>
+	</span>
 {:else}
 	<span class="meter" class:thin aria-hidden="true"><span style:width="{pct}%"></span></span>
 {/if}

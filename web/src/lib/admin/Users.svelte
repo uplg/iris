@@ -152,9 +152,9 @@
 							<DropdownMenu.Portal>
 								<DropdownMenu.Content class="menu" align="end" sideOffset={4}>
 									<DropdownMenu.Item class="menu-item" onSelect={() => (renaming = u.id)}><Icon name="pen" />Rename</DropdownMenu.Item>
-									<DropdownMenu.Item class="menu-item" onSelect={() => (resetting = u)}
-										><Icon name="key" />Set a new password</DropdownMenu.Item
-									>
+									<DropdownMenu.Item class="menu-item" onSelect={() => (resetting = u)}>
+										<Icon name="key" />Set a new password
+									</DropdownMenu.Item>
 									{#if !isMe(u)}
 										<DropdownMenu.Separator class="menu-separator" />
 										<DropdownMenu.Item
@@ -162,8 +162,10 @@
 											onSelect={() => {
 												deleting = u;
 												confirming = true;
-											}}><Icon name="trash-2" />Delete the account</DropdownMenu.Item
+											}}
 										>
+											<Icon name="trash-2" />Delete the account
+										</DropdownMenu.Item>
 									{/if}
 								</DropdownMenu.Content>
 							</DropdownMenu.Portal>
@@ -212,9 +214,9 @@
 					aria-invalid={problem ? 'true' : undefined}
 					aria-describedby="reset-password-hint reset-password-error"
 				/>
-				<button type="button" class="btn ghost" aria-pressed={reveal} aria-controls="reset-password" onclick={() => (reveal = !reveal)}
-					>{reveal ? 'Hide' : 'Show'}</button
-				>
+				<button type="button" class="btn ghost" aria-pressed={reveal} aria-controls="reset-password" onclick={() => (reveal = !reveal)}>
+					{reveal ? 'Hide' : 'Show'}
+				</button>
 			</div>
 			<p class="hint" id="reset-password-hint">At least {MIN} characters.</p>
 			<p class="form-error" id="reset-password-error">{problem}</p>

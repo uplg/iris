@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.format.AgoStyle
 import studio.kahn.iris.tv.ui.format.ago
 import android.app.Activity
@@ -251,7 +252,7 @@ fun SearchScreen(
         state = state,
         grab = grab,
         onScreenKeyboard = onScreenKeyboard,
-        actions = if (voiceAvailable) actions.copy(onVoice = { runCatching { voice.launch(voiceIntent) } }) else actions,
+        actions = if (voiceAvailable) actions.copy(onVoice = { bestEffort { voice.launch(voiceIntent) } }) else actions,
     )
 }
 
@@ -277,11 +278,11 @@ fun SearchContent(
     // Coming back from a release lands on the result left; else the field.
     LaunchedEffect(results) {
         withFrameNanos { }
-        if (!remembered.focusLast()) runCatching { field.requestFocus() }
+        if (!remembered.focusLast()) bestEffort { field.requestFocus() }
     }
     // Back comes to the field first; from the field, or with the focus in the header, the
     // shell takes it (to the header, then Home).
-    BackHandler(enabled = contentFocused && !fieldFocused) { runCatching { field.requestFocus() } }
+    BackHandler(enabled = contentFocused && !fieldFocused) { bestEffort { field.requestFocus() } }
 
     Box(
         Modifier
@@ -291,7 +292,7 @@ fun SearchContent(
             .onPreviewKeyEvent { e ->
                 if (e.key == Key.Search && e.type == KeyEventType.KeyUp) {
                     actions.onEdit()
-                    runCatching { field.requestFocus() }
+                    bestEffort { field.requestFocus() }
                     true
                 } else {
                     false

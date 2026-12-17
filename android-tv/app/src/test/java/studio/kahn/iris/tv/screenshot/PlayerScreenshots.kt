@@ -16,6 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import studio.kahn.iris.tv.data.MediaKind
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.Step
 import studio.kahn.iris.tv.ui.components.StepState
 import studio.kahn.iris.tv.ui.screens.player.EpisodesPanel
@@ -33,6 +34,9 @@ import studio.kahn.iris.tv.ui.screens.player.ScrubPosition
 import studio.kahn.iris.tv.ui.screens.player.SideRow
 import studio.kahn.iris.tv.ui.screens.player.TrackChoice
 import studio.kahn.iris.tv.ui.screens.player.TrackMenu
+import studio.kahn.iris.tv.ui.components.PanelLabel
+import studio.kahn.iris.tv.ui.components.PanelSlider
+import studio.kahn.iris.tv.ui.components.SidePanel
 import studio.kahn.iris.tv.ui.screens.player.TracksPanel
 import studio.kahn.iris.tv.ui.theme.IrisColor
 
@@ -56,7 +60,7 @@ class PlayerScreenshots {
     @Composable
     private fun Controls(nextLabel: String?, focusPlay: Boolean) {
         val focus = remember { PlayerButtonFocus() }
-        if (focusPlay) LaunchedEffect(Unit) { runCatching { focus.play.requestFocus() } }
+        if (focusPlay) LaunchedEffect(Unit) { bestEffort { focus.play.requestFocus() } }
         Stage {
             PlayerControls(
                 title = PlayerTitle("Severance", "S2:E4 · Woe's Hollow", "Playing from disk · 1080p HEVC"),
@@ -89,6 +93,16 @@ class PlayerScreenshots {
 
     @Test
     fun controlsPeek() = shots.snap("player_controls_peek") { Controls(nextLabel = null, focusPlay = false) }
+
+    @Test
+    fun volume() = shots.snap("player_volume") {
+        Stage {
+            SidePanel(title = "Audio and subtitles", onDismiss = {}) {
+                PanelLabel("Volume")
+                PanelSlider(value = 60, max = 100, step = 5, words = "60%", onChange = {}, modifier = Modifier.focusOnStart())
+            }
+        }
+    }
 
     @Test
     fun tracks() = shots.snapEverySize("player_tracks") {

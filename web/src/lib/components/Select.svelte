@@ -32,9 +32,9 @@
 				{#each listed as o (o.value)}
 					<Select.Item class="select-item" value={o.value} label={o.label}>
 						{#snippet children({ selected })}
-							<span class="mark"
-								>{#if selected}<Icon name="check" />{/if}</span
-							>{o.label}
+							<span class="mark">
+								{#if selected}<Icon name="check" />{/if}
+							</span>{o.label}
 						{/snippet}
 					</Select.Item>
 				{/each}

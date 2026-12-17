@@ -25,12 +25,12 @@
 				</span>
 			</div>
 			<div class="end">
-				<a class="btn" href="/watch/{infohash}/{f.index}" aria-label="{resume ? 'Resume' : 'Play'} {name}"
-					><Icon name="play" />{resume ? 'Resume' : 'Play'}</a
-				>
-				<a class="btn ghost" href={torrents.downloadUrl(infohash, f.index)} download={name} aria-label="Save {name}"
-					><Icon name="download" />Save</a
-				>
+				<a class="btn" href="/watch/{infohash}/{f.index}" aria-label="{resume ? 'Resume' : 'Play'} {name}">
+					<Icon name="play" />{resume ? 'Resume' : 'Play'}
+				</a>
+				<a class="btn ghost" href={torrents.downloadUrl(infohash, f.index)} download={name} aria-label="Save {name}">
+					<Icon name="download" />Save
+				</a>
 			</div>
 		</li>
 	{/each}

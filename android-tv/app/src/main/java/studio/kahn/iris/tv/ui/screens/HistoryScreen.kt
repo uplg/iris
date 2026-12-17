@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.ConfirmDialog
 import studio.kahn.iris.tv.ui.components.ActionStyle
 import studio.kahn.iris.tv.ui.components.ActionSize
@@ -138,7 +139,7 @@ fun HistoryContent(state: HistoryUiState, actions: HistoryActions) {
         } else {
             scope.launch {
                 list.scrollToItem(0)
-                runCatching { first.requestFocus() }
+                bestEffort { first.requestFocus() }
             }
         }
     }
@@ -154,7 +155,7 @@ fun HistoryContent(state: HistoryUiState, actions: HistoryActions) {
             if (keys.focusLast()) return@LaunchedEffect
         }
         snapshotFlow { list.layoutInfo.visibleItemsInfo.size > 1 }.first { it }
-        runCatching { first.requestFocus() }
+        bestEffort { first.requestFocus() }
     }
     FooterLayout(
         footer = {

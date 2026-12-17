@@ -117,9 +117,15 @@
 						aria-invalid={error('password') ? 'true' : undefined}
 						aria-describedby="register-password-hint register-password-error"
 					/>
-					<button type="button" class="btn ghost" aria-pressed={reveal} aria-controls="register-password" onclick={() => (reveal = !reveal)}
-						>{reveal ? 'Hide' : 'Show'}</button
+					<button
+						type="button"
+						class="btn ghost"
+						aria-pressed={reveal}
+						aria-controls="register-password"
+						onclick={() => (reveal = !reveal)}
 					>
+						{reveal ? 'Hide' : 'Show'}
+					</button>
 				</div>
 				<p class="hint" id="register-password-hint">At least {MIN} characters. You can add a passkey later in Account.</p>
 				{@render message('password', 'register-password-error')}

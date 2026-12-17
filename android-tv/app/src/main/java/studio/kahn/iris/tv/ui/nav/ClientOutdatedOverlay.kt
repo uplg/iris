@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.ActionButton
 import studio.kahn.iris.tv.ui.components.ActionSize
 import studio.kahn.iris.tv.ui.components.ActionStyle
@@ -60,7 +61,7 @@ fun ClientOutdatedOverlay(update: UpdateState, actions: UpdateActions, onOpenSet
     BackHandler { activity?.moveTaskToBack(true) }
     val open = remember { FocusRequester() }
     val held = remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { runCatching { open.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { open.requestFocus() } }
     val layout = IrisLayout.current
     Box(
         Modifier
@@ -72,7 +73,7 @@ fun ClientOutdatedOverlay(update: UpdateState, actions: UpdateActions, onOpenSet
             // A screen below asking for the focus late (Home's hero) would press a hidden
             // button: the focus comes straight back here.
             .onFocusChanged {
-                if (it.hasFocus) held.value = true else if (held.value) runCatching { open.requestFocus() }
+                if (it.hasFocus) held.value = true else if (held.value) bestEffort { open.requestFocus() }
             }
             .focusGroup()
             .padding(layout.safePadding),

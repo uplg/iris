@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import studio.kahn.iris.tv.data.AppContainer
 import studio.kahn.iris.tv.data.PreferencesResponse
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.components.ActionButton
 import studio.kahn.iris.tv.ui.components.ActionStyle
 import studio.kahn.iris.tv.ui.components.PanelLabel
@@ -85,7 +86,7 @@ fun OnboardingContent(
     LaunchedEffect(languagesSettled) {
         if (!languagesSettled) return@LaunchedEffect
         val target = if (state.languages.valueOrNull.isNullOrEmpty()) save else firstPill
-        runCatching { target.requestFocus() }
+        bestEffort { target.requestFocus() }
     }
     SidePanel(title = "Personalize your home", onDismiss = onDismiss) {
         Text(

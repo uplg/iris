@@ -86,8 +86,10 @@
 					onclick={(e) => {
 						e.preventDefault();
 						onopen(f.view, f.section);
-					}}><Icon name={f.warn ? 'triangle-alert' : f.icon} size={16} />{f.text}</a
+					}}
 				>
+					<Icon name={f.warn ? 'triangle-alert' : f.icon} size={16} />{f.text}
+				</a>
 			</li>
 		{/each}
 	</ul>

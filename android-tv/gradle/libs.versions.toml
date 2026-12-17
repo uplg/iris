@@ -1,11 +1,11 @@
 [versions]
-# Toolchain (verified 2026-11-29 against maven central + maven.google.com)
+# Toolchain (verified 2026-12-17 against maven central + maven.google.com)
 agp = "9.5.3"               # latest stable
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 # AndroidX core
 # core-ktx 1.19 + lifecycle 2.11 require compileSdk 37; the Compose BOM 2026.11 (compose 1.13) 37.1.
-core-ktx = "1.19.1"
+core-ktx = "1.20.0"
 activity-compose = "1.13.0"
 lifecycle = "2.11.1"
 nav-compose = "2.10.2"        # minSdk 24 floor (the app moved there for it)
@@ -16,7 +16,7 @@ kotlinx-coroutines = "1.11.0"   # coroutines-test only; the runtime comes transi
 # Screenshot tests on the JVM (verified 2026-10-06 on maven central): Robolectric
 # renders the composables, Roborazzi records and verifies the PNGs.
 robolectric = "4.18.1"
-roborazzi = "1.79.0"
+roborazzi = "1.82.0"
 androidx-test-ext-junit = "1.3.0"
 
 # Baseline profiles (verified 2026-10-06 on maven.google.com)
@@ -27,7 +27,7 @@ profileinstaller = "1.4.1"
 # Compose
 # BOM pins the whole compose.* family; only override individual artifacts if
 # you really need a newer one. Compose-for-TV lives outside the BOM.
-compose-bom = "2026.11.01"
+compose-bom = "2026.12.00"
 # No tv-foundation: its TvLazy* lists are deprecated upstream; rows and grids
 # use the foundation lazy lists with focusRestorer.
 compose-tv-material = "1.1.0"
@@ -46,7 +46,7 @@ kotlinx-serialization = "1.13.0"
 # coil 3.x is the latest line: artifacts moved from `io.coil-kt` to
 # `io.coil-kt.coil3` and now require an explicit network module.
 datastore = "1.3.0"
-coil = "3.6.3"
+coil = "3.7.0"
 
 # Android TV channels (home launcher rows)
 tvprovider = "1.1.0"

@@ -85,9 +85,9 @@
 <Group id="invites-title" title="Invitations" fact={invitations.data ? `${waiting.length} waiting` : undefined} bind:heading={title}>
 	<p class="hint">Iris is invitation-only: each link makes one account, once. A link is shown only when it is made.</p>
 	<div>
-		<button class="btn primary" {...pending(g.is('create'))} onclick={create}
-			><Icon name="plus" busy={g.is('create')} />Create an invitation link</button
-		>
+		<button class="btn primary" {...pending(g.is('create'))} onclick={create}>
+			<Icon name="plus" busy={g.is('create')} />Create an invitation link
+		</button>
 	</div>
 	{#if created}
 		<div class="callout" role="group" aria-labelledby="created-title">

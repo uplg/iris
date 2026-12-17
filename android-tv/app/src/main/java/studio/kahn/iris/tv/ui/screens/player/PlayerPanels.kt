@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens.player
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.format.NO_SUBTITLES
 import studio.kahn.iris.tv.ui.format.languageChipWords
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,8 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import java.util.UUID
 import studio.kahn.iris.tv.data.MediaKind
+import studio.kahn.iris.tv.data.PLAYER_VOLUME_FULL
+import studio.kahn.iris.tv.data.PLAYER_VOLUME_STEP
 import studio.kahn.iris.tv.ui.components.FocusColors
 import studio.kahn.iris.tv.ui.components.FocusSurface
 import studio.kahn.iris.tv.ui.components.KeyHint
@@ -38,6 +41,7 @@ import studio.kahn.iris.tv.ui.components.Keys
 import studio.kahn.iris.tv.ui.components.Meter
 import studio.kahn.iris.tv.ui.components.PanelLabel
 import studio.kahn.iris.tv.ui.components.PanelOption
+import studio.kahn.iris.tv.ui.components.PanelSlider
 import studio.kahn.iris.tv.ui.components.SidePanel
 import studio.kahn.iris.tv.ui.components.Spinner
 import studio.kahn.iris.tv.ui.format.percent
@@ -60,9 +64,10 @@ fun keptForText(collectionId: UUID?, kind: MediaKind?): String {
 }
 
 /**
- * Audio and subtitles (TVPlayerTracks): two radio groups in a side panel, the
- * playing tracks chosen, focus on the chosen subtitle (else the chosen
- * audio). Back closes it, the video keeps playing.
+ * Audio and subtitles (TVPlayerTracks), a side panel: the player's volume on
+ * this TV (a slider), then two radio groups, the playing tracks chosen, focus
+ * on the chosen subtitle (else the chosen audio). Back closes it, the video
+ * keeps playing.
  */
 @Composable
 fun TracksPanel(
@@ -70,17 +75,27 @@ fun TracksPanel(
     keptFor: String,
     onChoose: (String) -> Unit,
     onDismiss: () -> Unit,
+    volume: Int = PLAYER_VOLUME_FULL,
+    onVolume: (Int) -> Unit = {},
 ) {
     val initial = remember { FocusRequester() }
     val focusId = menu.subtitles.firstOrNull { it.selected && it.id != SUBTITLES_OFF_ID }?.id
         ?: menu.audio.firstOrNull { it.selected }?.id
         ?: menu.subtitles.firstOrNull()?.id
-    LaunchedEffect(Unit) { runCatching { initial.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { initial.requestFocus() } }
     Box(Modifier.fillMaxSize()) {
         PanelKeyHints(listOf(KeyHint(Keys.OK, "Choose"), KeyHint(Keys.BACK, "Close, the video keeps playing")))
         SidePanel(title = "Audio and subtitles", onDismiss = onDismiss, footer = keptFor) {
+            PanelLabel("Volume")
+            PanelSlider(
+                value = volume,
+                max = PLAYER_VOLUME_FULL,
+                step = PLAYER_VOLUME_STEP,
+                words = if (volume == 0) "Muted" else percent(volume.toDouble()),
+                onChange = onVolume,
+            )
             if (menu.audio.isNotEmpty()) {
-                PanelLabel("Audio")
+                PanelLabel("Audio", Modifier.padding(top = IrisSpace.s3))
                 ChoiceGroup(menu.audio, focusId, initial, onChoose)
             }
             PanelLabel("Subtitles", Modifier.padding(top = IrisSpace.s3))
@@ -128,7 +143,7 @@ fun EpisodesPanel(
 ) {
     val initial = remember { FocusRequester() }
     val focusKey = rows.firstOrNull { it.active }?.key ?: rows.firstOrNull()?.key
-    LaunchedEffect(Unit) { runCatching { initial.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { initial.requestFocus() } }
     Box(Modifier.fillMaxSize()) {
         PanelKeyHints(listOf(KeyHint(Keys.OK, "Play"), KeyHint(Keys.BACK, "Close, the video keeps playing")))
         SidePanel(title = "$title (${rows.size})", onDismiss = onDismiss) {

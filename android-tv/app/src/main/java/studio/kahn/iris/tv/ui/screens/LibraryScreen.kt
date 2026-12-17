@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.screens.library.DeleteReleaseDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -192,13 +193,13 @@ fun LibraryContent(
         snapshotFlow { list.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
         // Back from a release's files or the player: the row left, when it is in sight.
         withFrameNanos { }
-        if (!keys.focusLast()) runCatching { top.requestFocus() }
+        if (!keys.focusLast()) bestEffort { top.requestFocus() }
     }
     // Back from deep in the view goes to its top first; from there the shell (or the back stack) takes over.
     BackHandler(enabled = contentFocused && !topFocused && panel == Panel.None && hiding == null && deleting == null && menu == null) {
         scope.launch {
             if (state.view == LibraryView.Titles) grid.scrollToItem(0) else list.scrollToItem(0)
-            runCatching { top.requestFocus() }
+            bestEffort { top.requestFocus() }
         }
     }
 
@@ -392,7 +393,7 @@ private fun TitlesPane(
         if (placed || ui.cards.isEmpty()) return@LaunchedEffect
         placed = true
         if (!startOnCard) {
-            runCatching { top.requestFocus() }
+            bestEffort { top.requestFocus() }
             return@LaunchedEffect
         }
         val index = target + HEADER_ITEMS
@@ -628,7 +629,7 @@ internal fun FindAndSortPanel(
 ) {
     val first = remember { FocusRequester() }
     val sortFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { (if (focusSort) sortFocus else first).requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { (if (focusSort) sortFocus else first).requestFocus() } }
     val f = state.filters
     SidePanel(title = "Find and sort", onDismiss = onDismiss, footer = "Back closes this panel") {
         PanelLabel("Find a title")
@@ -658,7 +659,7 @@ internal fun FindAndSortPanel(
 @Composable
 private fun FindReleasePanel(query: String, onQuery: (String) -> Unit, onDismiss: () -> Unit) {
     val field = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { field.requestFocus() } }
     SidePanel(title = "Find a release", onDismiss = onDismiss, footer = "By title, release name, hash or who added it") {
         TextInput(
             value = query,

@@ -3,6 +3,7 @@ package studio.kahn.iris.tv.data
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -32,12 +33,38 @@ enum class InterfaceSize(val label: String, val scale: Float) {
     }
 }
 
+/**
+ * What the player does with a track of more than two channels (Settings → This TV). [Auto]
+ * leaves it to Android, as ever, except on a box known to drop the centre channel
+ * ([losesCentreChannel]), where the player mixes it to stereo itself. [Stereo] and [Surround]
+ * say it outright, for a box the list does not know. Kept per device.
+ */
+enum class SoundOutput(val label: String) {
+    Auto("Automatic"),
+    Stereo("Stereo"),
+    Surround("Surround"),
+    ;
+
+    /** Whether the player itself mixes down to stereo on a box whose chip reads [chip]. */
+    fun mixesToStereo(chip: String): Boolean = when (this) {
+        Auto -> losesCentreChannel(chip)
+        Stereo -> true
+        Surround -> false
+    }
+
+    companion object {
+        fun named(name: String?): SoundOutput = entries.firstOrNull { it.name == name } ?: Auto
+    }
+}
+
 private val Context.prefsDataStore by preferencesDataStore("iris_prefs")
 
 private val KEY_SEARCH_VIEW_MODE = stringPreferencesKey("search_view_mode")
 private val KEY_LIBRARY_VIEW = stringPreferencesKey("library_view")
 private val KEY_INTERFACE_SIZE = stringPreferencesKey("interface_size")
 private val KEY_RELEASE_SEEN = stringPreferencesKey("release_seen")
+private val KEY_SOUND_OUTPUT = stringPreferencesKey("sound_output")
+private val KEY_PLAYER_VOLUME = intPreferencesKey("player_volume")
 
 /**
  * Small client-side UI preferences — NOT session / auth state (that's
@@ -78,4 +105,22 @@ class PrefsStore(private val context: Context) {
     suspend fun setInterfaceSize(size: InterfaceSize) {
         context.prefsDataStore.edit { it[KEY_INTERFACE_SIZE] = size.name }
     }
+
+    val soundOutput: Flow<SoundOutput> = context.prefsDataStore.data.map { SoundOutput.named(it[KEY_SOUND_OUTPUT]) }
+
+    suspend fun setSoundOutput(output: SoundOutput) {
+        context.prefsDataStore.edit { it[KEY_SOUND_OUTPUT] = output.name }
+    }
+
+    /** The player's own volume on this device, 0 to 100; the remote's volume stays the TV's. */
+    val playerVolume: Flow<Int> = context.prefsDataStore.data.map { (it[KEY_PLAYER_VOLUME] ?: PLAYER_VOLUME_FULL).coerceIn(0, PLAYER_VOLUME_FULL) }
+
+    suspend fun setPlayerVolume(percent: Int) {
+        context.prefsDataStore.edit { it[KEY_PLAYER_VOLUME] = percent }
+    }
 }
+
+const val PLAYER_VOLUME_FULL = 100
+
+/** What one press of ← or → moves the player's volume by. */
+const val PLAYER_VOLUME_STEP = 5

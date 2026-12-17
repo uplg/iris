@@ -12,7 +12,19 @@ import androidx.media3.common.util.UnstableApi
 import android.net.Uri
 import androidx.media3.common.DataReader
 import androidx.media3.common.Format
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.ChannelMixingAudioProcessor
+import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.util.ParsableByteArray
+import studio.kahn.iris.tv.data.Feed.BackCentre
+import studio.kahn.iris.tv.data.Feed.Centre
+import studio.kahn.iris.tv.data.Feed.FrontLeft
+import studio.kahn.iris.tv.data.Feed.FrontRight
+import studio.kahn.iris.tv.data.Feed.Lfe
+import studio.kahn.iris.tv.data.Feed.SurroundLeft
+import studio.kahn.iris.tv.data.Feed.SurroundRight
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -176,6 +188,8 @@ fun buildPlayer(
     preferPlatformAv1: Boolean = false,
     /** Where this player notes the text tracks it unflagged (its track menu reads it). */
     forcedText: ForcedTextTracks = ForcedTextTracks(),
+    /** Mix a multichannel track to stereo in the player ([SoundOutput.mixesToStereo]). */
+    mixToStereo: Boolean = false,
 ): ExoPlayer {
     val dataSourceFactory = OkHttpDataSource.Factory(mediaOkHttp).setUserAgent(userAgent)
     val mediaSourceFactory = DefaultMediaSourceFactory(context, ForcedVisibleExtractorsFactory(forcedText))
@@ -231,6 +245,16 @@ fun buildPlayer(
     // retries with the next renderer instead of bubbling an error to
     // the user.
     val renderersFactory = object : DefaultRenderersFactory(context) {
+        override fun buildAudioSink(
+            context: Context,
+            enableFloatOutput: Boolean,
+            enableAudioOutputPlaybackParams: Boolean,
+        ): AudioSink = DefaultAudioSink.Builder(context)
+            .setEnableFloatOutput(enableFloatOutput)
+            .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+            .apply { if (mixToStereo) setAudioProcessors(arrayOf<AudioProcessor>(stereoDownmix())) }
+            .build()
+
         override fun buildVideoRenderers(
             context: Context,
             extensionRendererMode: Int,
@@ -289,6 +313,51 @@ fun buildPlayer(
             // and route passthrough correctly.
         }
 }
+
+/**
+ * Mixes any decoded track of more than two channels down to stereo before it reaches the
+ * platform. FFmpeg (PREFER) decodes AC-3 / DTS / AAC 5.1 to 6-channel PCM, and some boxes
+ * (RK3328) play such PCM by keeping the two front channels: the centre one, the dialogue, is
+ * gone. Android's own coefficients (`ChannelMix.h`); passthrough bitstreams never go through it.
+ * Not `ChannelMixingMatrix.createForConstantPower`: in Media3 1.11.1 its stereo tables for 3+
+ * channels are written output by output but read input by input, which scrambles the channels.
+ */
+@UnstableApi
+internal fun stereoDownmix(): ChannelMixingAudioProcessor = ChannelMixingAudioProcessor().apply {
+    DOWNMIX_TO_STEREO.forEach { channels ->
+        putChannelMixingMatrix(ChannelMixingMatrix(channels.size, 2, gains(channels)))
+    }
+    putChannelMixingMatrix(ChannelMixingMatrix(1, 1, floatArrayOf(1f)))
+}
+
+private const val H = 0.7071f
+
+/** What one input channel gives the left and the right output. */
+private enum class Feed(val left: Float, val right: Float) {
+    FrontLeft(1f, 0f),
+    FrontRight(0f, 1f),
+    Centre(H, H),
+    Lfe(0.5f, 0.5f),
+    BackCentre(0.5f, 0.5f),
+    SurroundLeft(H, 0f),
+    SurroundRight(0f, H),
+}
+
+/** The input channels in Android's PCM order, for each count a decoder may give. */
+private val DOWNMIX_TO_STEREO: List<List<Feed>> =
+    listOf(
+        listOf(FrontLeft, FrontRight),
+        listOf(FrontLeft, FrontRight, Centre),
+        listOf(FrontLeft, FrontRight, SurroundLeft, SurroundRight),
+        listOf(FrontLeft, FrontRight, Centre, SurroundLeft, SurroundRight),
+        listOf(FrontLeft, FrontRight, Centre, Lfe, SurroundLeft, SurroundRight),
+        listOf(FrontLeft, FrontRight, Centre, Lfe, BackCentre, SurroundLeft, SurroundRight),
+        listOf(FrontLeft, FrontRight, Centre, Lfe, SurroundLeft, SurroundRight, SurroundLeft, SurroundRight),
+    )
+
+/** Row-major, one row per input channel: what [ChannelMixingMatrix] reads. */
+private fun gains(channels: List<Feed>): FloatArray =
+    channels.flatMap { listOf(it.left, it.right) }.toFloatArray()
 
 /**
  * Bytes the player may hold ahead of (and just behind) the playhead. Media3's default sizes the

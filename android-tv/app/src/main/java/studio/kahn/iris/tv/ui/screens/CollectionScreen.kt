@@ -1,5 +1,6 @@
 package studio.kahn.iris.tv.ui.screens
 
+import studio.kahn.iris.tv.data.bestEffort
 import studio.kahn.iris.tv.ui.state.SearchInstead
 import studio.kahn.iris.tv.ui.state.SearchInsteadEffect
 import studio.kahn.iris.tv.ui.screens.library.DeleteReleaseDialog
@@ -273,7 +274,7 @@ private fun TitlePage(
             keys.focus(listOf("ep:$focusKey"))
         } else {
             snapshotFlow { list.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
-            runCatching { playFocus.requestFocus() }
+            bestEffort { playFocus.requestFocus() }
         }
     }
     // A languages sheet with nothing to show is not open (it draws nothing).
@@ -288,7 +289,7 @@ private fun TitlePage(
         } else {
             scope.launch {
                 list.scrollToItem(0)
-                runCatching { playFocus.requestFocus() }
+                bestEffort { playFocus.requestFocus() }
             }
         }
     }
@@ -738,7 +739,7 @@ internal fun LanguagesPanel(
     var audio by remember { mutableStateOf(langs.own.audio.orEmpty()) }
     var subs by remember { mutableStateOf(langs.own.subtitles.orEmpty()) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { bestEffort { first.requestFocus() } }
     SidePanel(title = "Languages for $title", onDismiss = onDismiss) {
         Text(
             "The next episodes start with these. Other titles keep your usual choice.",
