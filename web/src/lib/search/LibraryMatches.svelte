@@ -15,7 +15,7 @@
 	<h2 id="{id}-title" class="group-title">In your library</h2>
 	<ul class="plain-list">
 		{#each matches as m (m.collection_id)}
-			{@const t = matchTarget(m)}
+			{const t = $derived(matchTarget(m))}
 			<li class="match whole-card">
 				<div class="mini"><Poster src={tmdbImage(m.poster_path, 'w342')} title={m.display_title} /></div>
 				<div class="body">

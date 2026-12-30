@@ -390,7 +390,9 @@
 	const gone = $derived(isGone(torrentQ.error));
 </script>
 
-<svelte:head><title>{pageTitle(data ? heading : 'Watch')}</title></svelte:head>
+<svelte:head>
+	<title>{pageTitle(data ? heading : 'Watch')}</title>
+</svelte:head>
 
 {#snippet top()}
 	<StageTopBar {back} title={heading} sub={subheading} {facts} />
@@ -425,7 +427,7 @@
 		{/if}
 	</section>
 {:else if data}
-	<div class="watch" class:theater class:with-side={rows.length > 1 && !theater}>
+	<div class={['watch', { theater, 'with-side': rows.length > 1 && !theater }]}>
 		<div class="main">
 			<div class="screen" bind:this={screen}>
 				{#if ready && manifest && tier && source}
@@ -442,12 +444,14 @@
 						initialVolume={readStoredVolume()}
 						onVolumeChange={(v) => writeStoredVolume(v)}
 						subtitleVersion={subtitleVersion(data)}
-						nextEpisode={nearEnd && nextOnDisk
-							? {
-									label: `Next: ${episodeCode(nextOnDisk.season, nextOnDisk.episode)}`,
-									onPlay: () => goto(`/watch/${nextOnDisk.infohash}/${nextOnDisk.fileIdx}`)
-								}
-							: null}
+						nextEpisode={
+							nearEnd && nextOnDisk
+								? {
+										label: `Next: ${episodeCode(nextOnDisk.season, nextOnDisk.episode)}`,
+										onPlay: () => goto(`/watch/${nextOnDisk.infohash}/${nextOnDisk.fileIdx}`)
+									}
+								: null
+						}
 						{top}
 						keptFor={keptForText(collectionId, data?.kind)}
 						{notice}
@@ -515,7 +519,7 @@
 						<span>Up {speed(data.upload_speed_bps)}</span>
 						<span>{peerWords(data)}</span>
 						{#if probeQ.data?.video[0]}
-							{@const v = probeQ.data.video[0]}
+							{const v = $derived(probeQ.data.video[0])}
 							<span>{v.codec.toUpperCase()}{v.width && v.height ? ` ${v.width}×${v.height}` : ''}</span>
 						{/if}
 						{#if probeQ.data?.duration_seconds}<span>{lengthWords(probeQ.data.duration_seconds)}</span>{/if}

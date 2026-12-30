@@ -85,7 +85,9 @@
 	}
 </script>
 
-<svelte:head><title>{pageTitle('Sign in')}</title></svelte:head>
+<svelte:head>
+	<title>{pageTitle('Sign in')}</title>
+</svelte:head>
 
 <AuthShell>
 	{#if step.name === 'signin'}
@@ -152,7 +154,7 @@
 			<button class="btn big" onclick={() => (step = { name: 'signin' })}>Use my password instead</button>
 		</section>
 	{:else if step.name === 'offer'}
-		{@const user = step.user}
+		{const user = $derived(step.user)}
 		<section class="door-step" aria-labelledby="offer-title">
 			<div class="intro">
 				<p class="hint">Signed in as {user.display_name}</p>
@@ -172,7 +174,7 @@
 			<p class="hint">You can add or remove passkeys anytime in Account. Iris asks once per device.</p>
 		</section>
 	{:else}
-		{@const user = step.user}
+		{const user = $derived(step.user)}
 		<section class="door-step" aria-labelledby="done-title">
 			<div class="intro">
 				<h1 id="done-title" tabindex="-1">Passkey ready</h1>

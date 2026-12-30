@@ -208,11 +208,9 @@
 	{#if tooShort}<p class="form-error">Type at least 2 characters.</p>{/if}
 	{#if parsed && s.q}
 		<p class="hint" id="{id}-parsed">
-			Showing results for <strong>{parsed.title}</strong>{#if typeof parsed.season === 'number'}{' · '}{episodeCode(
-					parsed.season,
-					parsed.episode,
-					'long'
-				)}{/if}{#if typeof parsed.year === 'number'}{' · '}{parsed.year}{/if}.
+			Showing results for <strong>{parsed.title}</strong>{#if typeof parsed.season === 'number'}
+				{' · '}{episodeCode(parsed.season, parsed.episode, 'long')}
+			{/if}{#if typeof parsed.year === 'number'}{' · '}{parsed.year}{/if}.
 		</p>
 	{/if}
 

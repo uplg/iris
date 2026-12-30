@@ -30,14 +30,16 @@
 		<a class="name card-link" href={releaseHref(r)}>{titleLine(r)}</a>
 		<span class="release">{r.title}</span>
 		<span class="chips">
-			{#if owned}<span class="chip accent"><Icon name="circle-check" size={14} />In your library</span>{/if}
+			{#if owned}
+				<span class="chip accent"><Icon name="circle-check" size={14} />In your library</span>
+			{/if}
 			{#if r.freeleech}<span class="chip accent">Freeleech</span>{/if}
 			{#each releaseChips(r) as c (c)}<span class="chip">{c}</span>{/each}
 		</span>
-		<span class="facts">
-			<Swarm seeders={r.seeders} leechers={r.leechers} />{#if swarm && facts}{' · '}{/if}{facts}
-		</span>
-		{#if dead && !owned}<span class="dead" id="{id}-dead"><Icon name="triangle-alert" size={14} />{DEAD}</span>{/if}
+		<span class="facts"><Swarm seeders={r.seeders} leechers={r.leechers} />{#if swarm && facts}{' · '}{/if}{facts}</span>
+		{#if dead && !owned}
+			<span class="dead" id="{id}-dead"><Icon name="triangle-alert" size={14} />{DEAD}</span>
+		{/if}
 		<GrabNotice {grab} {target} back={() => grabButton} />
 	</div>
 	<div class="end">

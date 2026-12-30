@@ -36,7 +36,7 @@ Three project-wide rules — never relax them without explicit user approval.
 
 | Layer       | Stack                                                                              |
 | ----------- | ---------------------------------------------------------------------------------- |
-| Backend     | Rust 2024 workspace (edition 2024, MSRV 1.100.0), Axum 0.8, sqlx 0.9 / SQLite      |
+| Backend     | Rust 2024 workspace (edition 2024, MSRV 1.101.0), Axum 0.8, sqlx 0.9 / SQLite      |
 | Torrent     | librqbit 9.1.0                                                                     |
 | Media       | ffmpeg-driven remuxer + HLS manifest builder + JS subtitle pipeline                |
 | Auth        | JWT in HttpOnly cookies, argon2id, invitation-only registration                    |
@@ -83,13 +83,11 @@ DTOs** — every client generates them:
 - **Backend** emits the spec: `bun run gen-api` (or `cargo run -p iris-api
 --bin gen-openapi -- --write`). The `committed_spec_is_current` test fails
   until you regenerate + commit `web/openapi.json`.
-- **Web** generates TS types: `openapi-typescript` → `packages/iris-api/src/api-types.ts`
+- **Web** generates TS types: `web/scripts/api-types.ts` → `packages/iris-api/src/api-types.ts`
   (run by `dev`, `build` and `check`). `packages/iris-api/src/client.ts` wraps them with the fetch client.
-  The generator lives in its own mini-package (`web/tools/api-gen/`). The
-  web app and `tools/api-gen` both stay on **TypeScript 6**: Svelte's tooling
-  (SvelteKit's peer range, svelte-check) needs it, and so does the generator
-  (it uses the TS compiler API, `ts.factory`, which the TS 7 native compiler
-  no longer ships). Don't bump either to 7 until both support it.
+  The script is ours: it prints `components.schemas` as text, so it needs no TypeScript
+  compiler API (openapi-typescript needs `ts.factory`, gone in TypeScript 7). It throws on a
+  schema keyword it doesn't know: teach it the new shape, never loosen it.
 - **Android TV** generates `@Serializable` models: the `org.openapi.generator`
   Gradle plugin (`openApiGenerate` task, wired before compile via the AGP
   Variant API) → `app/build/generated/openapi/…/data/` in package

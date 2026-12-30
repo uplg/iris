@@ -49,7 +49,8 @@
 						await goto(watchHref(res.infohash, res.file_idx));
 					},
 					'play'
-				)}
+				)
+			}
 		>
 			<Icon name="play" size={16} busy={g.is('play')} />Grab and play
 		</button>

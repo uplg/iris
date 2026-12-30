@@ -46,10 +46,13 @@
 			{#each ready.steps as s (s.id)}
 				<li class={s.state}>
 					<span class="mark" aria-hidden="true">
-						{#if s.state === 'done'}<Icon name="circle-check" />{:else if s.state === 'current'}<Icon
-								name="loader-circle"
-								busy
-							/>{:else}<Icon name="circle" />{/if}
+						{#if s.state === 'done'}
+							<Icon name="circle-check" />
+						{:else if s.state === 'current'}
+							<Icon name="loader-circle" busy />
+						{:else}
+							<Icon name="circle" />
+						{/if}
 					</span>
 					<span class="text">
 						<span class="label">{s.label}<span class="sr-only">, {stepStateText(s.state)}</span></span>

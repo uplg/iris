@@ -62,8 +62,8 @@
 		<div class="scroll" role="region" aria-label="Releases on disk">
 			<ul class="plain-list releases" bind:this={list}>
 				{#each c.torrents as t (t.infohash)}
-					{@const main = mainVideo(t)}
-					{@const reason = `${id}-why-${t.infohash}`}
+					{const main = $derived(mainVideo(t))}
+					{const reason = $derived(`${id}-why-${t.infohash}`)}
 					<li data-infohash={t.infohash}>
 						<p class="release">{nameOf(t)}</p>
 						<p class="hint">{facts(t)}</p>
@@ -72,7 +72,7 @@
 						{/if}
 						<div class="actions">
 							{#if c.kind === 'movie' && main}
-								{@const action = verb(t, main.index)}
+								{const action = $derived(verb(t, main.index))}
 								<a class="btn primary" href={watchHref(t.infohash, main.index)} aria-label="{action}: {nameOf(t)}">
 									<Icon name="play" size={16} />{action}
 								</a>

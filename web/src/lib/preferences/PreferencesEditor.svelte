@@ -18,7 +18,7 @@
 </script>
 
 {#snippet pill(on: boolean, label: string, press: () => void)}
-	<button type="button" class="pill-btn" class:on aria-pressed={on} onclick={press}>
+	<button type="button" class={['pill-btn', { on }]} aria-pressed={on} onclick={press}>
 		{#if on}<Icon name="check" size={14} />{/if}{label}
 	</button>
 {/snippet}

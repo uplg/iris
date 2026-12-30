@@ -22,9 +22,13 @@
 					<Mascot name={row.name} />
 					<span class="line">
 						<span>
-							<strong>{row.name}</strong>{#each row.items as item, i (item.key)}{i ? ', ' : ' '}{item.verb
-									? `${item.verb} `
-									: ''}{#if item.collection_id}<a href="/collection/{item.collection_id}">{item.title}</a>{:else}{item.title}{/if}{/each}
+							<strong>{row.name}</strong>{#each row.items as item, i (item.key)}
+								{i ? ', ' : ' '}{item.verb ? `${item.verb} ` : ''}{#if item.collection_id}
+									<a href="/collection/{item.collection_id}">{item.title}</a>
+								{:else}
+									{item.title}
+								{/if}
+							{/each}
 						</span>
 						{#if row.at}<span class="when">{ago(row.at, 'short')}</span>{/if}
 					</span>

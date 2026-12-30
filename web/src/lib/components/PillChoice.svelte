@@ -18,7 +18,7 @@
 	<legend>{legend}</legend>
 	<div class="row">
 		{#each options as o, i (i)}
-			{@const on = o.value === value}
+			{const on = $derived(o.value === value)}
 			<label class="pill-btn">
 				<input class="sr-only" type="radio" name={id} value={i} checked={on} onchange={() => onchange(o.value)} />
 				{#if on}<Icon name="check" size={16} />{/if}{o.label}

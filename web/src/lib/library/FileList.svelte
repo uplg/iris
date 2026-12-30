@@ -11,17 +11,18 @@
 
 <ul class="plain-list files">
 	{#each files as f (f.index)}
-		{@const name = fileName(f.path)}
-		{@const w = watchState(watched?.get(f.index))}
-		{@const resume = w.pct !== null && w.pct > 0 && !w.done}
+		{const name = $derived(fileName(f.path))}
+		{const w = $derived(watchState(watched?.get(f.index)))}
+		{const resume = $derived(w.pct !== null && w.pct > 0 && !w.done)}
 		<li class="file">
 			<div class="text">
 				<span class="path">{f.path}</span>
 				<span class="meta">
-					{formatSize(f.size_bytes)}{#if w.done}{' · '}<Icon
-							name="circle-check"
-							size={14}
-						/>Watched{:else if w.pct !== null}{` · ${percent(w.pct)} watched`}{/if}
+					{formatSize(f.size_bytes)}{#if w.done}
+						{' · '}<Icon name="circle-check" size={14} />Watched
+					{:else if w.pct !== null}
+						{` · ${percent(w.pct)} watched`}
+					{/if}
 				</span>
 			</div>
 			<div class="end">

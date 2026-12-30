@@ -8,7 +8,7 @@
 		"./*": "./src/*.ts"
 	},
 	"dependencies": {
-		"@hevcjs/core": "^1.9.3",
+		"@hevcjs/core": "^1.10.0",
 		"@iris/api": "workspace:*",
 		"@jellyfin/libass-wasm": "^4.2.4",
 		"hls.js": "^1.7.5",

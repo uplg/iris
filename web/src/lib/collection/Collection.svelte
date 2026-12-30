@@ -72,7 +72,9 @@
 	const movieCopies = $derived(c?.kind === 'movie' && c.torrents.length > 1);
 </script>
 
-<svelte:head><title>{pageTitle(c?.display_title ?? 'Library')}</title></svelte:head>
+<svelte:head>
+	<title>{pageTitle(c?.display_title ?? 'Library')}</title>
+</svelte:head>
 
 {#if !c}<h1 class="sr-only" tabindex="-1">Library title</h1>{/if}
 <Loaded value={loadable(q)} missing="This title is no longer in the library.">

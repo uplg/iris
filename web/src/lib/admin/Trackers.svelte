@@ -53,7 +53,9 @@
 			{#each trackers.data ?? [] as p (p.id)}
 				<ListRow second={facts(p)}>
 					<span class="name">{p.id}</span>
-					{#if failing(p)}<span class="chip warn"><Icon name="triangle-alert" size={12} />Failing</span>{/if}
+					{#if failing(p)}
+						<span class="chip warn"><Icon name="triangle-alert" size={12} />Failing</span>
+					{/if}
 					{#snippet end()}
 						<Toggle
 							label={p.id}

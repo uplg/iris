@@ -62,7 +62,9 @@
 	const error = (f: 'token' | 'email' | 'password') => (problem?.field === f ? problem.text : '');
 </script>
 
-<svelte:head><title>{pageTitle('Create your account')}</title></svelte:head>
+<svelte:head>
+	<title>{pageTitle('Create your account')}</title>
+</svelte:head>
 
 <AuthShell>
 	<section class="door-step" aria-labelledby="register-title">

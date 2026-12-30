@@ -61,7 +61,7 @@
 </script>
 
 {#snippet secret(key: 'current' | 'next', label: string, autocomplete: 'current-password' | 'new-password', hint?: string)}
-	{@const id = `password-${key}`}
+	{const id = $derived(`password-${key}`)}
 	<div class="field">
 		<label for={id}>{label}</label>
 		<div class="reveal-row">

@@ -305,8 +305,7 @@
 
 {#if handle}
 	<div
-		class="chrome"
-		class:shown={visible}
+		class={['chrome', { shown: visible }]}
 		role="presentation"
 		onfocusin={(e) => {
 			wake();

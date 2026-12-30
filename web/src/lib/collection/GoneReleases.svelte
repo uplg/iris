@@ -46,7 +46,7 @@
 	</div>
 	<ul class="plain-list" bind:this={list}>
 		{#each releases as r (r.infohash)}
-			{@const line = watchLine(r)}
+			{const line = $derived(watchLine(r))}
 			<li data-infohash={r.infohash}>
 				<div class="text">
 					{#if line}<StatusLine tone={r.watched ? 'ok' : 'info'} text={line} />{/if}
@@ -83,7 +83,8 @@
 								() => me.dismissGone({ infohash: r.infohash }),
 								then(r, `${r.name} is hidden. Your history is kept.`),
 								`hide:${r.infohash}`
-							)}
+							)
+						}
 					>
 						<Icon name="x" size={16} busy={g.is(`hide:${r.infohash}`)} />Hide
 					</button>

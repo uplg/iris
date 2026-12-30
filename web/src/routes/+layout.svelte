@@ -69,7 +69,7 @@
 <QueryClientProvider client={queryClient}>
 	<nav class="skip" aria-label="Skip to content"><a href="#main">Skip to content</a></nav>
 	{#if session.state.status === 'signed_in' && !locked}<Header />{/if}
-	<main id="main" class:page={session.state.status === 'signed_in' && !locked} tabindex="-1">
+	<main id="main" class={{ page: session.state.status === 'signed_in' && !locked }} tabindex="-1">
 		{#if locked}
 			<Outdated />
 		{:else if session.state.status === 'loading'}

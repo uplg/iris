@@ -23,15 +23,12 @@
 <div class="toasts">
 	{#each ui.toasts as t (t.id)}
 		<div
-			class="toast"
-			class:warn={t.warn}
-			class:countdown={!t.warn}
-			class:long={!!t.action}
+			class={['toast', { warn: t.warn, countdown: !t.warn, long: !!t.action }]}
 			onanimationend={(e) => e.target === e.currentTarget && leave(t.id, t.action, e.currentTarget)}
 		>
 			<p>{t.text}</p>
 			{#if t.action}
-				{@const action = t.action}
+				{const action = $derived(t.action)}
 				<button
 					class="btn"
 					id="toast-action-{t.id}"
