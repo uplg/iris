@@ -15,7 +15,7 @@
 	let { posterPath, title, gone = false, small = false }: Props = $props();
 </script>
 
-<div class="mini" class:gone class:small>
+<div class={['mini', { gone, small }]}>
 	<Poster src={tmdbImage(posterPath, small ? 'w92' : 'w185')} {title} />
 </div>
 

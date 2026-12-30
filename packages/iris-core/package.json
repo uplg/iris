@@ -1,6 +1,6 @@
 {
 	"name": "@iris/core",
-	"version": "1.8.0",
+	"version": "1.8.1",
 	"private": true,
 	"description": "Iris player engine: decode tiers, MSE/WebCodecs pipelines, subtitle renderers. Framework-free TypeScript, consumed as source by the web apps.",
 	"type": "module",
@@ -8,7 +8,7 @@
 		"./*": "./src/*.ts"
 	},
 	"dependencies": {
-		"@hevcjs/core": "^1.9.3",
+		"@hevcjs/core": "^1.10.0",
 		"@iris/api": "workspace:*",
 		"@jellyfin/libass-wasm": "^4.2.4",
 		"hls.js": "^1.7.5",

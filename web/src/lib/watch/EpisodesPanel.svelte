@@ -24,13 +24,15 @@
 	<h2 id="{id}-title" class="group-title">{title} <span class="count">({rows.length})</span></h2>
 	<ul class="rows">
 		{#each rows as row (row.key)}
-			{@const started = !row.watched && row.watchedPct != null && row.watchedPct > 0}
-			<li class:active={row.active} aria-current={row.active ? 'true' : undefined}>
+			{const started = $derived(!row.watched && row.watchedPct != null && row.watchedPct > 0)}
+			<li class={{ active: row.active }} aria-current={row.active ? 'true' : undefined}>
 				<div class="what">
-					<span class="primary" class:mono={row.mono} title={row.primary}>{row.primary}</span>
+					<span class={['primary', { mono: row.mono }]} title={row.primary}>{row.primary}</span>
 					<span class="facts">
 						{#if row.secondary}<span>{row.secondary}</span>{/if}
-						{#if row.watched}<span class="ok"><Icon name="circle-check" size={14} />Watched</span>{/if}
+						{#if row.watched}
+							<span class="ok"><Icon name="circle-check" size={14} />Watched</span>
+						{/if}
 						{#if started}<span class="ok">{percent(row.watchedPct!)} watched</span>{/if}
 						{#if row.active}<span>Now playing</span>{/if}
 						{#if row.grab}<span>Not downloaded yet</span>{/if}

@@ -16,8 +16,7 @@
 
 {#if label}
 	<span
-		class="meter"
-		class:thin
+		class={['meter', { thin }]}
 		role="progressbar"
 		aria-label={label}
 		aria-valuemin={0}
@@ -28,7 +27,7 @@
 		<span style:width="{pct}%"></span>
 	</span>
 {:else}
-	<span class="meter" class:thin aria-hidden="true"><span style:width="{pct}%"></span></span>
+	<span class={['meter', { thin }]} aria-hidden="true"><span style:width="{pct}%"></span></span>
 {/if}
 
 <style>

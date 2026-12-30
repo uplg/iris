@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # ^ enables BuildKit cache-mounts (`--mount=type=cache`). Default with
 # Docker 23+. Without this directive the cache mounts below are silently
 # ignored and you're back to recompiling everything every time.
@@ -61,7 +61,7 @@ RUN --mount=type=cache,id=libav-build-emsdk-${EMSDK_VERSION},target=/build/libav
     && cp dist/libav-*-iris.wasm.wasm dist/libav-*-iris.wasm.mjs dist/libav-*-iris.wasm.js /libav-iris/
 
 # Frontend build (bun + Vite)
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS web-builder
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0 AS web-builder
 WORKDIR /app
 # A bun workspace: the root lockfile and every member's manifest before
 # installing. No dependency is patched today; if `patchedDependencies` comes
@@ -71,8 +71,12 @@ COPY package.json bun.lock ./
 COPY web/package.json ./web/
 COPY packages/iris-core/package.json ./packages/iris-core/
 COPY packages/iris-api/package.json ./packages/iris-api/
+# Bun and Svelte strip the types themselves: the bundle needs no TypeScript.
+# SvelteKit only checks the tsconfig with it when it is installed, through an
+# API that crashes under Bun (oven-sh/bun#39747), so it leaves the image.
 RUN --mount=type=cache,target=/root/.bun/install/cache,sharing=locked \
-    bun install --frozen-lockfile
+    bun install --frozen-lockfile \
+    && rm -r node_modules/.bun/typescript@*
 COPY packages/ ./packages/
 COPY web/ ./web/
 WORKDIR /app/web
@@ -114,7 +118,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache,sharing=locked \
 # Cross-compiling: `/triple` names the Rust target, and `/cross.env` (empty on
 # a native build, sourced by every cargo step) points cargo and the `cc` crate
 # at the target's C toolchain: aws-lc, ring and the bundled SQLite compile C.
-FROM --platform=$BUILDPLATFORM lukemathwalker/cargo-chef:0.1.78-rust-1.100.1-trixie AS chef
+FROM --platform=$BUILDPLATFORM lukemathwalker/cargo-chef:0.1.79-rust-1.101.0-trixie AS chef
 ARG BUILDARCH
 ARG TARGETARCH
 WORKDIR /app
@@ -163,7 +167,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 # Runtime — Chainguard Wolfi (glibc)
 #
 # glibc (2.43) just like Debian, so the prebuilt glibc shaka-packager binary
-# and the glibc Rust binary (built above on rust 1.100.1 / trixie glibc 2.41 —
+# and the glibc Rust binary (built above on rust 1.101.0 / trixie glibc 2.41 —
 # older, so it runs fine on Wolfi's newer 2.43) work UNCHANGED. NOT Alpine:
 # musl would break the prebuilt shaka binary and hurt librqbit's allocation-
 # heavy throughput. Codec parity re-verified on ffmpeg 9.0.1 (2026-09-08):

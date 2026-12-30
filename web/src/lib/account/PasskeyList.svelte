@@ -87,9 +87,11 @@
 							label="Remove"
 							ariaLabel="Remove {keyName(k)}"
 							title="Remove “{keyName(k)}”?"
-							description={keys.data?.length === 1
-								? 'It stops signing you in to Iris, on every device. You keep signing in with your password.'
-								: 'It stops signing you in to Iris, on every device. Your other passkeys and your password keep working.'}
+							description={
+								keys.data?.length === 1
+									? 'It stops signing you in to Iris, on every device. You keep signing in with your password.'
+									: 'It stops signing you in to Iris, on every device. Your other passkeys and your password keep working.'
+							}
 							action="Remove the passkey"
 							busy={g.is(`remove:${k.id}`)}
 							onconfirm={() => remove(k)}

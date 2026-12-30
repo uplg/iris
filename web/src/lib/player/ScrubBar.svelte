@@ -112,7 +112,7 @@
 		</span>
 		<span class="thumb" style:left="{pct(current)}%"></span>
 		{#if preview !== null}
-			{@const chapter = chapterAt(preview)}
+			{const chapter = $derived(chapterAt(preview))}
 			<span class="bubble" style:left="clamp(var(--s-6), {pct(preview)}%, calc(100% - var(--s-6)))" aria-hidden="true">
 				{clock(preview)}{#if chapter}<span class="chapter">{chapter}</span>{/if}
 			</span>

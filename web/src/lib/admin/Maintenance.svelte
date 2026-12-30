@@ -81,10 +81,8 @@
 		{#if report}
 			<div class="callout" role="group" aria-labelledby="gc-title">
 				<p id="gc-title">
-					<strong>Freed {formatSize(report.used_bytes_before - report.used_bytes_after)}</strong> · {plural(
-						report.evicted.length,
-						'release'
-					)} removed
+					<strong>Freed {formatSize(report.used_bytes_before - report.used_bytes_after)}</strong> ·
+					{plural(report.evicted.length, 'release')} removed
 				</p>
 				{#if report.evicted.length}
 					<ul class="plain-list evicted">
@@ -99,7 +97,7 @@
 
 	<div class="block">
 		<h3 class="label">
-			Prepared copies{#if copies.length}<span class="count"> · {plural(copies.length, 'copy', 'copies')}, {formatSize(cached)}</span>{/if}
+			Prepared copies{#if copies.length}<span class="count">· {plural(copies.length, 'copy', 'copies')}, {formatSize(cached)}</span>{/if}
 		</h3>
 		<p class="hint">
 			Files rewrapped once for streaming, kept to start playback at once. Delete one to reclaim its space or to prepare it again on the next

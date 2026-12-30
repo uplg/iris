@@ -6,6 +6,7 @@ import { launch, type Browser, type Page } from 'puppeteer-core';
 import { test as base, expect } from '@playwright/test';
 import { CATALOG, type BenchState, type ClipKey } from '../harness/catalog.ts';
 import { readState, type Console } from './bench.ts';
+import { SILENT_FIREFOX } from './silent.ts';
 
 export { expect };
 
@@ -35,7 +36,7 @@ export const test = base.extend<{ zen: Zen }>({
 			executablePath: ZEN_PATH,
 			headless: process.env.IRIS_E2E_HEADFUL !== '1',
 			defaultViewport: { width: 1280, height: 800 },
-			extraPrefsFirefox: ZEN_PREFS
+			extraPrefsFirefox: { ...ZEN_PREFS, ...SILENT_FIREFOX }
 		});
 		const page = await browser.newPage();
 		const lines: string[] = [];

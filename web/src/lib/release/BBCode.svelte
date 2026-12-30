@@ -11,7 +11,9 @@
 {#snippet nodes(list: readonly BBNode[])}
 	{#each list as n, i (i)}
 		{#if n.type === 'text'}
-			{#each n.value.split('\n') as line, j (j)}{#if j > 0}<br />{/if}{line}{/each}
+			{#each n.value.split('\n') as line, j (j)}
+				{#if j > 0}<br />{/if}{line}
+			{/each}
 		{:else if n.name === 'b'}
 			<strong>{@render nodes(n.children)}</strong>
 		{:else if n.name === 'i'}
@@ -39,14 +41,14 @@
 				</tbody>
 			</table>
 		{:else if n.name === 'url'}
-			{@const href = safeHref(n.arg ?? nodesToText(n.children))}
+			{const href = $derived(safeHref(n.arg ?? nodesToText(n.children)))}
 			{#if href}
 				<a {href} target="_blank" rel="noopener noreferrer">{@render nodes(n.children)}</a>
 			{:else}
 				<span>{@render nodes(n.children)}</span>
 			{/if}
 		{:else if n.name === 'img'}
-			{@const src = safeSrc(nodesToText(n.children))}
+			{const src = $derived(safeSrc(nodesToText(n.children)))}
 			{#if src}<img {src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />{/if}
 		{:else}
 			<!-- color, uicolor, a size and any tag we do not know: the content, in our own colors -->

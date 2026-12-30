@@ -5,7 +5,30 @@ All notable changes to Iris are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.1] - 2026-12-31
+
+> Update Iris dependencies.
+
+### Changed
+
+- **Dependencies**: Rust 1.101.0, cargo-chef 0.1.79, Bun 1.5.0, Dockerfile
+  frontend 1.29, tokio 1.55, reqwest 0.13.6, figment 0.11, quick-xml 0.43;
+  TypeScript 7.1, Svelte 5.64, SvelteKit 3.7, Fraunces 6, hevc.js 1.10,
+  oxlint 1.100, oxfmt 0.85, zod 4.6.7 (GHSA-mrhx-c7xc-m3w5, dev tooling only);
+  Media3 1.11.2, activity-compose 1.13.1, Roborazzi 1.85, openapi-generator
+  7.29, and the decoder extensions on dav1d 1.6.0 and FFmpeg 9.1.
+- **TV, AV1**: the software decoder is Media3's own, without our patch (10-bit
+  output reduced to 8, deeper buffers). A box without 10-bit AV1 already gets
+  the server's re-encode.
+- **Web types**: `web/scripts/api-types.ts` replaces openapi-typescript, which
+  held the repository on TypeScript 6.
+- **Playback bench**: Chrome, Firefox and Zen play it without a sound.
+
+### Fixed
+
+- **Web, HEVC through hevc.js**: a seek past the buffer could leave the player
+  on "Buffering" for good. The proxy may report an append done from inside the
+  call; the append queue then believed itself busy forever.
 
 ## [1.8.0] - 2026-12-17
 
@@ -1580,7 +1603,8 @@ inside]` over `[type icons (all/movie/series) | one cycling sort pill
 
 - Initial prototype line (`alpha` … `alpha4`): the first end-to-end Iris builds.
 
-[Unreleased]: https://github.com/uplg/iris/compare/1.8.0...HEAD
+[Unreleased]: https://github.com/uplg/iris/compare/1.8.1...HEAD
+[1.8.1]: https://github.com/uplg/iris/compare/1.8.0...1.8.1
 [1.8.0]: https://github.com/uplg/iris/compare/1.7.2...1.8.0
 [1.7.2]: https://github.com/uplg/iris/compare/1.7.1...1.7.2
 [1.7.1]: https://github.com/uplg/iris/compare/1.7.0...1.7.1

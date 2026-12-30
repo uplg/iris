@@ -30,8 +30,7 @@
 			<div class="disk">
 				<p class="used" id="disk-words">{words}</p>
 				<div
-					class="bar"
-					class:over
+					class={['bar', { over }]}
 					role="meter"
 					aria-labelledby="disk-words"
 					aria-valuemin={0}
@@ -43,10 +42,12 @@
 					<span class="line" style:left="{s.threshold_pct}%" aria-hidden="true"></span>
 				</div>
 				<p class={['state', over && 'warn-text']}>
-					{#if over}<Icon name="triangle-alert" size={16} />Past the clean-up line ({s.threshold_pct}%): the next clean-up frees space down
-						to
+					{#if over}
+						<Icon name="triangle-alert" size={16} />Past the clean-up line ({s.threshold_pct}%): the next clean-up frees space down to
 						{s.target_pct}%.
-					{:else}Clean-up starts at {s.threshold_pct}% ({formatSize(s.threshold_bytes)}) and frees space down to {s.target_pct}%.{/if}
+					{:else}
+						Clean-up starts at {s.threshold_pct}% ({formatSize(s.threshold_bytes)}) and frees space down to {s.target_pct}%.
+					{/if}
 				</p>
 			</div>
 			<dl class="facts">

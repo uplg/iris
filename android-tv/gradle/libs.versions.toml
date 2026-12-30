@@ -1,12 +1,12 @@
 [versions]
-# Toolchain (verified 2026-12-17 against maven central + maven.google.com)
+# Toolchain (verified 2026-12-30 against maven central + maven.google.com)
 agp = "9.5.3"               # latest stable
 kotlin = "2.5.0"
 
 # AndroidX core
 # core-ktx 1.19 + lifecycle 2.11 require compileSdk 37; the Compose BOM 2026.11 (compose 1.13) 37.1.
 core-ktx = "1.20.0"
-activity-compose = "1.13.0"
+activity-compose = "1.13.1"
 lifecycle = "2.11.1"
 nav-compose = "2.10.2"        # minSdk 24 floor (the app moved there for it)
 
@@ -16,7 +16,7 @@ kotlinx-coroutines = "1.11.0"   # coroutines-test only; the runtime comes transi
 # Screenshot tests on the JVM (verified 2026-10-06 on maven central): Robolectric
 # renders the composables, Roborazzi records and verifies the PNGs.
 robolectric = "4.18.1"
-roborazzi = "1.82.0"
+roborazzi = "1.85.0"
 androidx-test-ext-junit = "1.3.0"
 
 # Baseline profiles (verified 2026-10-06 on maven.google.com)
@@ -33,7 +33,7 @@ compose-bom = "2026.12.00"
 compose-tv-material = "1.1.0"
 
 # Media3 (ExoPlayer)
-media3 = "1.11.1"            # latest stable; bump => rebuild lib-decoder-{ffmpeg,av1} AARs (scripts/)
+media3 = "1.11.2"            # latest stable; bump => rebuild lib-decoder-{ffmpeg,av1} AARs (scripts/)
 
 # Networking
 # Retrofit 3.0.0 is out and works with Square's official kotlinx-serialization
@@ -60,7 +60,7 @@ desugar-jdk-libs = "2.1.5"
 # Generates the @Serializable DTO layer from ../web/openapi.json (utoipa-
 # derived spec). Pinned to the same release as the openapi-generator line the
 # web side validates against. Models only — Retrofit interface stays hand-written.
-openapi-generator = "7.28.0"
+openapi-generator = "7.29.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }

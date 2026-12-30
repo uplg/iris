@@ -91,7 +91,7 @@
 	}
 </script>
 
-<section class="banner" class:art={!!backdrop} class:framed={!!c.poster_path} aria-labelledby="{id}-title">
+<section class={['banner', { art: !!backdrop, framed: !!c.poster_path }]} aria-labelledby="{id}-title">
 	{#if backdrop}
 		<img
 			class="backdrop"
@@ -105,13 +105,15 @@
 		/>
 	{/if}
 	<!-- no poster: the title is right there, the banner needs no stand-in naming it again -->
-	{#if c.poster_path}<div class="poster"><Poster src={tmdbImage(c.poster_path, 'w342')} title={c.display_title} eager /></div>{/if}
+	{#if c.poster_path}
+		<div class="poster"><Poster src={tmdbImage(c.poster_path, 'w342')} title={c.display_title} eager /></div>
+	{/if}
 	<div class="words">
 		<h1 id="{id}-title" tabindex="-1">{c.display_title}</h1>
 		<p class="facts">{facts}</p>
 		{#if fresh > 0}<p class="chip accent fresh">{plural(fresh, 'new episode')} since your last visit</p>{/if}
 		{#if meta?.overview}
-			<p id="{id}-story" class="overview" class:clamp={!expanded} {@attach measure}>{meta.overview}</p>
+			<p id="{id}-story" class={['overview', { clamp: !expanded }]} {@attach measure}>{meta.overview}</p>
 			{#if clamped || expanded}
 				<button class="link-btn quiet more" aria-expanded={expanded} aria-controls="{id}-story" onclick={() => (expanded = !expanded)}>
 					{expanded ? 'Less' : 'More'}

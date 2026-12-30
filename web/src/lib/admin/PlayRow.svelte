@@ -32,7 +32,9 @@
 			{:else}
 				<span>{name.title}</span>
 			{/if}
-			{#if play.deleted}<span class="chip"><Icon name="ban" size={12} />Gone from disk</span>{/if}
+			{#if play.deleted}
+				<span class="chip"><Icon name="ban" size={12} />Gone from disk</span>
+			{/if}
 		</span>
 		{#if name.detail}<span class="detail">{name.detail}</span>{/if}
 	</div>

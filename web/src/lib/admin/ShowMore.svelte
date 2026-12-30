@@ -19,9 +19,7 @@
 
 {#if more}
 	<div class="more">
-		<button class="btn" {...pending(busy)} onclick={() => !busy && onmore()}>
-			<Icon name="chevron-down" {busy} />{label}
-		</button>
+		<button class="btn" {...pending(busy)} onclick={() => !busy && onmore()}><Icon name="chevron-down" {busy} />{label}</button>
 	</div>
 {:else if done}
 	<p class="hint more">{done}</p>

@@ -119,10 +119,16 @@ export class AppendQueue {
 		if (!sb || !this.#opts.alive() || this.#inFlight || sb.updating) return false;
 		const next = this.chunks.shift();
 		if (!next) return false;
+		// Before the call: the proxy may fire `updateend` from inside `appendBuffer`, and a flag
+		// raised after it would never come down again.
+		if (this.#opts.proxied) this.#inFlight = true;
+		this.#opSince = performance.now();
 		try {
 			// a view is fine: `appendBuffer` copies synchronously
 			sb.appendBuffer((this.#opts.proxied ? next.slice() : next) as Uint8Array<ArrayBuffer>);
 		} catch (e) {
+			this.#inFlight = false;
+			this.#opSince = 0;
 			if (e instanceof DOMException && e.name === 'QuotaExceededError') {
 				this.chunks.unshift(next);
 				this.#opts.onQuota();
@@ -131,8 +137,6 @@ export class AppendQueue {
 			this.#opts.onError(e instanceof Error ? e : new Error(String(e)));
 			return false;
 		}
-		if (this.#opts.proxied) this.#inFlight = true;
-		this.#opSince = performance.now();
 		this.#opts.onAppend?.();
 		return true;
 	}

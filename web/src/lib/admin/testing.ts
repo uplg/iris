@@ -193,8 +193,8 @@ function seeded(seed: number) {
 function makePlays(n: number): WatchHistoryEntry[] {
 	const rand = seeded(7);
 	const out: WatchHistoryEntry[] = [];
-	// the newest a few minutes ago, then spread over about two months
-	let at = Date.now() - 4 * MIN;
+	// the newest right now ("Today" even just after midnight), then spread over about two months
+	let at = Date.now();
 	for (let i = 0; i < n; i++) {
 		const who = people[Math.floor(rand() * 18)];
 		const loose = i % 37 === 11;
@@ -305,7 +305,7 @@ export const audit: AuditLogEntry[] = Array.from({ length: 60 }, (_, i) => {
 		resource_type: action.split('.')[0],
 		resource_id: null,
 		details,
-		created_at: ago(i * 9 * HOUR + 17 * MIN)
+		created_at: ago(i * 9 * HOUR)
 	};
 });
 

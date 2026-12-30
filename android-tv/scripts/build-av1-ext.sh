@@ -2,11 +2,10 @@
 # Build the Media3 AV1 (dav1d) decoder extension AAR and drop it into
 # `app/libs/` so the Android TV app picks it up at compile time. It
 # provides a software AV1 video decoder for streams the device's
-# hardware decoder can't handle — most notably **10-bit AV1**: many
-# Android TV boxes decode 8-bit AV1 (and 10-bit HEVC) in hardware but
-# have NO 10-bit AV1 path, so a 10-bit AV1 file falls to software. The
-# platform's built-in software AV1 codec (libgav1-based on older
-# firmware) is far too slow for 1080p → stutter. dav1d (VideoLAN) is
+# hardware decoder can't handle: 8-bit AV1 on boxes with no AV1 silicon.
+# 10-bit is not its job: the Media3 1.11 wrapper refuses it, and the server
+# re-encodes it for a box whose silicon can't take it. The platform's
+# built-in software AV1 codec (libgav1-based on older firmware) is far too slow for 1080p → stutter. dav1d (VideoLAN) is
 # the fast software AV1 decoder browsers and VLC use; bundling it makes
 # those files smooth.
 #
@@ -16,7 +15,7 @@
 # PlayerFactory wiring is strictly required — but see `IrisRenderersFactory`
 # in PlayerFactory.kt: we force `EXTENSION_RENDERER_MODE_ON` for VIDEO so
 # the platform/hardware decoder wins for what it supports (8-bit AV1) and
-# dav1d only kicks in for the rest (10-bit AV1, boxes with no AV1 silicon).
+# dav1d only kicks in for the rest (boxes with no AV1 silicon).
 #
 # The AAR is NOT on Maven — Google does not publish the native Media3
 # decoder extensions prebuilt; building from source is the only official
@@ -67,8 +66,8 @@ MEDIA3_GIT_TAG="${MEDIA3_GIT_TAG:-${MEDIA3_VERSION}}"
 # dav1d + cpu_features are cloned at tip per Media3's `decoder_av1`
 # README (no Media3-aligned tags). Pin a known-good commit here (env
 # override) if a future tip breaks the native build.
-# Latest stable tags as of 2026-09-08.
-DAV1D_REF="${DAV1D_REF:-1.5.4}"
+# Latest stable tags as of 2026-12-30.
+DAV1D_REF="${DAV1D_REF:-1.6.0}"
 CPU_FEATURES_REF="${CPU_FEATURES_REF:-v0.11.0}"
 
 # ---------------------------------------------------------------------
@@ -93,7 +92,7 @@ fi
 SDK_NDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-${HOME}/Library/Android/sdk}}/ndk"
 NDK_PATH="${ANDROID_NDK_HOME:-${NDK_HOME:-}}"
 if [[ -z "${NDK_PATH}" && -d "${SDK_NDK_DIR}" ]]; then
-    for major_pattern in '^28\.' '^27\.' '^26\.' '^25\.'; do
+    for major_pattern in '^30\.' '^28\.' '^27\.' '^26\.' '^25\.'; do
         candidate="$(ls -1 "${SDK_NDK_DIR}" 2>/dev/null \
             | grep -E "${major_pattern}" \
             | sort -V \
@@ -105,7 +104,7 @@ if [[ -z "${NDK_PATH}" && -d "${SDK_NDK_DIR}" ]]; then
     done
 fi
 if [[ -z "${NDK_PATH}" || ! -d "${NDK_PATH}" ]]; then
-    echo "Compatible Android NDK not found (r25-r28 expected)." >&2
+    echo "Compatible Android NDK not found (r25-r30 expected)." >&2
     echo "  Searched: ${SDK_NDK_DIR}" >&2
     echo "  Set ANDROID_NDK_HOME=/path/to/ndk explicitly." >&2
     exit 1
@@ -170,26 +169,6 @@ if [[ ! -d "${JNI_DIR}/dav1d" ]]; then
     git -C "${JNI_DIR}" clone https://code.videolan.org/videolan/dav1d.git
     if [[ -n "${DAV1D_REF}" ]]; then
         git -C "${JNI_DIR}/dav1d" checkout "${DAV1D_REF}"
-    fi
-fi
-
-# Apply the Iris 10-bit-AV1 patch to the JNI wrapper. The stock Media3 dav1d
-# wrapper (dav1d_jni.cc) hard-errors on ANY >8-bit frame, so a 10-bit AV1 file
-# fails to decode and the TV player bounces to the server HLS remux (which
-# `-c:v copy`s the same undecodable 10-bit video → black screen). The patch
-# lets 10-bit through the Surface output path and down-converts it to 8-bit
-# YV12. Idempotent; aborts loudly if it no longer applies after a Media3 bump.
-PATCH_FILE="${SCRIPT_DIR}/dav1d-10bit-surface.patch"
-if [[ -f "${PATCH_FILE}" ]]; then
-    if git -C "${WORK_DIR}/media" apply --reverse --check "${PATCH_FILE}" 2>/dev/null; then
-        echo "-> dav1d 10-bit patch already applied"
-    elif git -C "${WORK_DIR}/media" apply --check "${PATCH_FILE}" 2>/dev/null; then
-        echo "-> Applying dav1d 10-bit patch"
-        git -C "${WORK_DIR}/media" apply "${PATCH_FILE}"
-    else
-        echo "dav1d-10bit-surface.patch no longer applies to Media3 ${MEDIA3_GIT_TAG}." >&2
-        echo "  Re-generate it against the new source before shipping (else 10-bit AV1 breaks)." >&2
-        exit 1
     fi
 fi
 

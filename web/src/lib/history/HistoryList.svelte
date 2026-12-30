@@ -37,7 +37,7 @@
 </script>
 
 {#snippet line(group: Group, it: Item)}
-	{@const name = label(group, it)}
+	{const name = $derived(label(group, it))}
 	<div class="line">
 		<div class="text">
 			<span class="name">
@@ -54,7 +54,9 @@
 				{:else}
 					{name}
 				{/if}
-				{#if it.deleted}<span class="chip"><Icon name="ban" size={12} />Gone from disk</span>{/if}
+				{#if it.deleted}
+					<span class="chip"><Icon name="ban" size={12} />Gone from disk</span>
+				{/if}
 			</span>
 			<span class="meta">{facts(it)}</span>
 			<Meter share={watchedShare(it.position_seconds, it.duration_seconds, it.completed) ?? 0} --meter-max="16rem" />
@@ -86,7 +88,9 @@
 						{:else}
 							{group.title}
 						{/if}
-						{#if group.ghost}<span class="chip"><Icon name="ban" size={12} />Gone from disk</span>{/if}
+						{#if group.ghost}
+							<span class="chip"><Icon name="ban" size={12} />Gone from disk</span>
+						{/if}
 					</h2>
 					<ul class="plain-list episodes">
 						{#each group.items as it (itemKey(it))}

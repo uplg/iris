@@ -25,7 +25,7 @@
 	});
 </script>
 
-<div class="notes" class:open id="{id}-notes" {lang} bind:this={box}>
+<div class={['notes', { open }]} id="{id}-notes" {lang} bind:this={box}>
 	{#if format === 'html'}
 		<!-- sanitized by DOMPurify with an allow-list (html.ts) -->
 		<div class="html">{@html html}</div>

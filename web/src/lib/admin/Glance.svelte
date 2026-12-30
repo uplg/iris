@@ -82,7 +82,7 @@
 			<li>
 				<a
 					href="?view={f.view}"
-					class:warn={f.warn}
+					class={{ warn: f.warn }}
 					onclick={(e) => {
 						e.preventDefault();
 						onopen(f.view, f.section);

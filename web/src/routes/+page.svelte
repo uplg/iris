@@ -112,9 +112,7 @@
 		{/if}
 	{/each}
 
-	<p class="tonight">
-		<Icon name="compass" />Not sure what to watch tonight? <a href="/discover">Pick a mood in Discover</a>
-	</p>
+	<p class="tonight"><Icon name="compass" />Not sure what to watch tonight? <a href="/discover">Pick a mood in Discover</a></p>
 </div>
 
 <style>

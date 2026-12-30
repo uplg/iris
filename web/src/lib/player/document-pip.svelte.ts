@@ -2,22 +2,6 @@
 // media element is carried across documents, playback survives the move). This owns the window:
 // opening it at the last size, copying the app's styles in, noticing when it closes.
 
-declare global {
-	interface DocumentPictureInPictureOptions {
-		width?: number;
-		height?: number;
-		disallowReturnToOpener?: boolean;
-		preferInitialWindowPlacement?: boolean;
-	}
-	interface DocumentPictureInPicture {
-		window: Window | null;
-		requestWindow(options?: DocumentPictureInPictureOptions): Promise<Window>;
-	}
-	interface Window {
-		documentPictureInPicture?: DocumentPictureInPicture;
-	}
-}
-
 export function isDocumentPipSupported(): boolean {
 	return typeof window !== 'undefined' && 'documentPictureInPicture' in window;
 }

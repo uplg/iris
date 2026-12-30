@@ -109,7 +109,7 @@
 
 <!-- the keys are the chrome's (IrisChrome listens on this element); a click here is the video's -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={wrapper} class="stage" class:still={!view.controlsVisible} onclick={click} ondblclick={dblclick}>
+<div bind:this={wrapper} class={['stage', { still: !view.controlsVisible }]} onclick={click} ondblclick={dblclick}>
 	<div class="slot" {@attach slot}></div>
 	{#if view.cueGuard}
 		<!-- Windows + Chromium with a native subtitle showing: with nothing painted over it the
@@ -121,7 +121,7 @@
 	{#if view.media.busy && !view.notice}
 		<div class="busy" aria-hidden="true"><Icon name="loader-circle" size={44} busy /></div>
 	{/if}
-	<p class="status" class:said={!!view.notice} role="status">{status}</p>
+	<p class={['status', { said: !!view.notice }]} role="status">{status}</p>
 	<SubtitleOverlay host={active ? wrapper : null} track={view.activeOverlay} getCurrentTime={() => view.getCurrentTime()} />
 	<IrisChrome
 		handle={view.handle}

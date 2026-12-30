@@ -133,7 +133,7 @@
 		{/if}
 		<div class="actions">
 			{#each disk as v, i (`${v.infohash}:${v.file_idx}`)}
-				{@const verb = verbOf(v, i)}
+				{const verb = $derived(verbOf(v, i))}
 				<a
 					class={['btn', i === 0 && 'primary']}
 					href={watchHref(v.infohash, v.file_idx)}
@@ -143,8 +143,8 @@
 				</a>
 			{/each}
 			{#each offers as group (group[0].language ?? '')}
-				{@const o = group[0]}
-				{@const key = `grab:${o.language ?? ''}`}
+				{const o = $derived(group[0])}
+				{const key = $derived(`grab:${o.language ?? ''}`)}
 				<button
 					class={['btn', !disk.length && o === offers[0][0] && 'primary']}
 					aria-label="Grab and play{inLanguage(o.language)}: {what}"

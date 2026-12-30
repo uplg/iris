@@ -53,9 +53,9 @@
 	>
 		<ul class="plain-list cards">
 			{#each sessions.data ?? [] as s (s.user_id)}
-				{@const state = liveState(s, now)}
-				{@const name = playName(s)}
-				{@const old = olderThan(s.client_version, IRIS_WEB_VERSION)}
+				{const state = $derived(liveState(s, now))}
+				{const name = $derived(playName(s))}
+				{const old = $derived(olderThan(s.client_version, IRIS_WEB_VERSION))}
 				<li class="card whole-card">
 					<TitlePoster posterPath={s.poster_path} title={name.title} />
 					<div class="text">
@@ -77,7 +77,9 @@
 							<Meter share={watchedShare(s.position_seconds, s.duration_seconds) ?? 0} />
 						</div>
 						<p class="quiet">{app(s)}</p>
-						{#if old}<p class="old"><Icon name="circle-alert" size={14} />Older than {IRIS_WEB_VERSION}, the current release</p>{/if}
+						{#if old}
+							<p class="old"><Icon name="circle-alert" size={14} />Older than {IRIS_WEB_VERSION}, the current release</p>
+						{/if}
 						<p class="quiet">Since {clockTime(s.started_at)}, {duration((now - new Date(s.started_at).getTime()) / 1000)} ago</p>
 						{#if file(s)}
 							<Disclosure label="The file">

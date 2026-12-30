@@ -8,4 +8,6 @@
 	let { view: View }: { view: Component<Record<string, never>> } = $props();
 </script>
 
-<QueryClientProvider client={queryClient}><main class="page"><View /></main></QueryClientProvider>
+<QueryClientProvider client={queryClient}>
+	<main class="page"><View /></main>
+</QueryClientProvider>

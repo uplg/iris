@@ -14,7 +14,7 @@
 	let { href, label, onclick, stage = false }: Props = $props();
 </script>
 
-<a class="back" class:link-btn={!stage} class:quiet={!stage} class:stage {href} {onclick}>
+<a class={['back', { 'link-btn': !stage, quiet: !stage, stage }]} {href} {onclick}>
 	<Icon name="arrow-left" /><span class="text">{label}</span>
 </a>
 

@@ -137,7 +137,9 @@
 				{/snippet}
 				<ListRow whole={renaming === u.id ? renameField : undefined} second="{u.email} · {played(u)}">
 					<a class="name" href={personHref(u.id)}>{u.display_name}</a>
-					{#if u.is_admin}<span class="chip accent"><Icon name="shield-check" size={12} />Admin</span>{/if}
+					{#if u.is_admin}
+						<span class="chip accent"><Icon name="shield-check" size={12} />Admin</span>
+					{/if}
 					{#if isMe(u)}<span class="chip">You</span>{/if}
 					{#snippet end()}
 						<DropdownMenu.Root>

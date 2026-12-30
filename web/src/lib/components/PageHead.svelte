@@ -20,13 +20,15 @@
 	let { title, back = false, sub, end, hidden = false }: Props = $props();
 </script>
 
-<svelte:head><title>{pageTitle(title)}</title></svelte:head>
+<svelte:head>
+	<title>{pageTitle(title)}</title>
+</svelte:head>
 
 {#if back}
 	<BackLink href="/" label="Home" />
 {/if}
-<div class="page-head" class:quiet={hidden}>
-	<h1 tabindex="-1" class:sr-only={hidden}>{title}</h1>
+<div class={['page-head', { quiet: hidden }]}>
+	<h1 tabindex="-1" class={{ 'sr-only': hidden }}>{title}</h1>
 	{#if end}<div class="end">{@render end()}</div>{/if}
 	{#if sub}<p class="sub">{@render sub()}</p>{/if}
 </div>
