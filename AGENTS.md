@@ -118,9 +118,9 @@ hand-patched Kotlin model.
 extensions (not on Maven) and **must match the `media3` version exactly** or
 they crash at runtime. After bumping `media3` in `libs.versions.toml`:
 `rm -rf android-tv/.ffmpeg-ext-build/media` (forces a re-clone at the new tag),
-then run `scripts/build-ffmpeg-ext.sh` + `scripts/build-av1-ext.sh`. The av1
-script re-applies `scripts/dav1d-10bit-surface.patch` — if it no longer applies
-to the new Media3 source, regenerate it (else 10-bit AV1 breaks).
+then run `scripts/build-ffmpeg-ext.sh` + `scripts/build-av1-ext.sh`. The
+Media3 source is built unpatched: its dav1d wrapper is 8-bit only up to 1.11
+(1.12 adds 10-bit), and 10-bit AV1 a box can't decode is re-encoded by the server.
 
 ## Core architectural patterns
 

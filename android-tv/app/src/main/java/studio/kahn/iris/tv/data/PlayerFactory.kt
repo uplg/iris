@@ -215,15 +215,12 @@ fun buildPlayer(
     //     handle everything it supports; the platform renderer only sees
     //     the rest.
     //
-    //   - Video (PREFER unless `preferPlatformAv1`): some TV boxes have
-    //     an AV1 hardware decoder that is 8-bit-only (their HEVC path
-    //     does 10-bit, AV1 does not). With ON the platform renderer is
-    //     tried first for a 10-bit AV1 stream, reports support, then
-    //     fails at runtime with DECODING_FORMAT_EXCEEDS_CAPABILITIES /
-    //     DECODER_INIT_FAILED — and `isRemuxableError` treats that as a
-    //     cue to bounce onto the server HLS remux (`/play/master.m3u8`)
-    //     instead of decoding. PREFER routes those streams straight to
-    //     dav1d (handles 8- and 10-bit). But a blanket PREFER starves
+    //   - Video (PREFER unless `preferPlatformAv1`): a box with no AV1
+    //     silicon may still register the platform's own software AV1
+    //     decoder, far too slow for 1080p: PREFER routes 8-bit AV1 to
+    //     dav1d. 10-bit never relies on it (Media3 1.11's dav1d wrapper is
+    //     8-bit only): the silicon decodes it, or the server re-encodes it
+    //     (`needsServerTranscode` in VodEngine). But a blanket PREFER starves
     //     capable silicon too: a weak-CPU box with a real AV1 decoder
     //     (Chromecast HD, S805X2: 4×A35) was dav1d-decoding 1080p AV1
     //     its hardware chews through, and dropped frames in high-motion

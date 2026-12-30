@@ -73,8 +73,8 @@ object IrisCaps {
      * profile, i.e. can be trusted with 10-bit streams. The AV1 spec makes
      * 10-bit mandatory in Main profile, but some TV SoCs ship 8-bit-only
      * decoders that omit Main10 here (or runtime-fail on 10-bit) — for
-     * those, 10-bit AV1 stays on the dav1d-software / server-transcode
-     * route while 8-bit still hardware-decodes. Everything keyed on this
+     * those, 10-bit AV1 stays on the server-transcode route while 8-bit
+     * still hardware-decodes. Everything keyed on this
      * MUST stay in lockstep: the `Iris-Caps` header ([headerValue]), the
      * renderer ordering (`buildPlayer`), and the proactive transcode gate
      * (`WatchScreen`).

@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   oxlint 1.100, oxfmt 0.85, zod 4.6.7 (GHSA-mrhx-c7xc-m3w5, dev tooling only);
   Media3 1.11.2, activity-compose 1.13.1, Roborazzi 1.85, openapi-generator
   7.29, and the decoder extensions on dav1d 1.6.0 and FFmpeg 9.1.
+- **TV, AV1**: the software decoder is Media3's own, without our patch (10-bit
+  output reduced to 8, deeper buffers). A box without 10-bit AV1 already gets
+  the server's re-encode.
 - **Web types**: `web/scripts/api-types.ts` replaces openapi-typescript, which
   held the repository on TypeScript 6.
 
