@@ -5,7 +5,7 @@ All notable changes to Iris are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.1] - 2026-12-31
 
 ### Changed
 
@@ -1601,7 +1601,8 @@ inside]` over `[type icons (all/movie/series) | one cycling sort pill
 
 - Initial prototype line (`alpha` … `alpha4`): the first end-to-end Iris builds.
 
-[Unreleased]: https://github.com/uplg/iris/compare/1.8.0...HEAD
+[Unreleased]: https://github.com/uplg/iris/compare/1.8.1...HEAD
+[1.8.1]: https://github.com/uplg/iris/compare/1.8.0...1.8.1
 [1.8.0]: https://github.com/uplg/iris/compare/1.7.2...1.8.0
 [1.7.2]: https://github.com/uplg/iris/compare/1.7.1...1.7.2
 [1.7.1]: https://github.com/uplg/iris/compare/1.7.0...1.7.1
