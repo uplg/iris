@@ -71,8 +71,12 @@ COPY package.json bun.lock ./
 COPY web/package.json ./web/
 COPY packages/iris-core/package.json ./packages/iris-core/
 COPY packages/iris-api/package.json ./packages/iris-api/
+# Bun and Svelte strip the types themselves: the bundle needs no TypeScript.
+# SvelteKit only checks the tsconfig with it when it is installed, through an
+# API that crashes under Bun (oven-sh/bun#39747), so it leaves the image.
 RUN --mount=type=cache,target=/root/.bun/install/cache,sharing=locked \
-    bun install --frozen-lockfile
+    bun install --frozen-lockfile \
+    && rm -r node_modules/.bun/typescript@*
 COPY packages/ ./packages/
 COPY web/ ./web/
 WORKDIR /app/web
