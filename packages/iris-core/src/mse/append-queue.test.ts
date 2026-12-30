@@ -99,6 +99,19 @@ describe('AppendQueue', () => {
 		expect(onSettled).toHaveBeenCalledTimes(2);
 	});
 
+	it('proxied: an `updateend` fired from inside `appendBuffer` leaves the queue idle', () => {
+		const { sb, queue } = setup(true);
+		sb.appendBuffer = function (this: FakeSourceBuffer, data: Uint8Array) {
+			this.appended.push(data);
+			this.dispatchEvent(new Event('updateend'));
+		};
+		queue.push(chunk(1));
+		expect(queue.pump()).toBe(true);
+		queue.push(chunk(2));
+		expect(queue.pump()).toBe(true);
+		expect(sb.appended).toHaveLength(2);
+	});
+
 	describe('a wedged op', () => {
 		const at = (ms: number) => vi.spyOn(performance, 'now').mockReturnValue(ms);
 

@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Web types**: `web/scripts/api-types.ts` replaces openapi-typescript, which
   held the repository on TypeScript 6.
 
+### Fixed
+
+- **Web, HEVC through hevc.js**: a seek past the buffer could leave the player
+  on "Buffering" for good. The proxy may report an append done from inside the
+  call; the append queue then believed itself busy forever.
+
 ## [1.8.0] - 2026-12-17
 
 > On the TV, the player has its own volume and its controls leave by themselves, and a box that lost the dialogue of 5.1 films plays it again.
