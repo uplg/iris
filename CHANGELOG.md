@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.8.1] - 2026-12-31
 
+> Update Iris dependencies.
+
 ### Changed
 
 - **Dependencies**: Rust 1.101.0, cargo-chef 0.1.79, Bun 1.5.0, Dockerfile
