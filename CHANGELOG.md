@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the server's re-encode.
 - **Web types**: `web/scripts/api-types.ts` replaces openapi-typescript, which
   held the repository on TypeScript 6.
+- **Playback bench**: Chrome, Firefox and Zen play it without a sound.
 
 ### Fixed
 

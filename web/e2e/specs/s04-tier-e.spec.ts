@@ -63,7 +63,9 @@ test(
 	{ tag: ['@firefox', '@chrome'] },
 	async ({ page, state, logs }) => {
 		// the encoder hevc.js asks for is refused, like Gecko refused realtime H.264 before our
-		// patch: configure() fails asynchronously, every encode() after throws
+		// patch: configure() fails asynchronously, every encode() after throws. The failure takes
+		// 100 ms, so the worker waits for the press: the demotion has an intent to carry
+		const pressed = Promise.withResolvers<void>();
 		await page.route('**/hevcjs/transcode-worker.js', async (route) => {
 			const res = await route.fetch();
 			const body = (await res.text()).replace(
@@ -71,13 +73,15 @@ test(
 				'hardwareAcceleration: "no-preference", scalabilityMode: "L9T9",'
 			);
 			expect(body, 'the worker no longer has the encoder config this test breaks').toContain('L9T9');
+			await pressed.promise;
 			await route.fulfill({ response: res, body });
 		});
 		await page.addInitScript(rememberNativeMse);
 		await openWatch(page, state, 'hevcAac', { tier: 'E' });
 		const t0 = Date.now();
 		await stage(page).hover();
-		if (await playButton(page).isVisible()) await playButton(page).click();
+		await playButton(page).click();
+		pressed.resolve();
 		await expect.poll(() => logs.has(/tier E → F/), { timeout: 30_000, message: 'no demotion to F' }).toBe(true);
 		console.log(`[measure] tier E encoder failure → F after ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 		// Play was pressed during the hold: Tier F carries the intent, no second press

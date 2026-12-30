@@ -5,6 +5,7 @@
 // Windows Chromium cue guard), so each browser keeps its own.
 import { defineConfig, devices } from '@playwright/test';
 import { BENCH_PORT } from './harness/catalog.ts';
+import { SILENT_CHROME, SILENT_FIREFOX } from './lib/silent.ts';
 
 export default defineConfig({
 	testDir: './specs',
@@ -31,6 +32,7 @@ export default defineConfig({
 			use: {
 				browserName: 'chromium',
 				channel: 'chrome',
+				launchOptions: { args: SILENT_CHROME },
 				viewport: { width: 1280, height: 800 }
 			}
 		},
@@ -39,6 +41,7 @@ export default defineConfig({
 			grep: /@firefox\b/,
 			use: {
 				browserName: 'firefox',
+				launchOptions: { firefoxUserPrefs: SILENT_FIREFOX },
 				viewport: { width: 1280, height: 800 }
 			}
 		},
@@ -53,7 +56,8 @@ export default defineConfig({
 			grep: /@phone\b/,
 			use: {
 				...devices['Pixel 7'],
-				channel: 'chrome'
+				channel: 'chrome',
+				launchOptions: { args: SILENT_CHROME }
 			}
 		}
 	]
