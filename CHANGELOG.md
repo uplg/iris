@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies**: Rust 1.101.0, cargo-chef 0.1.79, Bun 1.5.0, Dockerfile
+  frontend 1.29, tokio 1.55, reqwest 0.13.6, figment 0.11, quick-xml 0.43;
+  TypeScript 7.1, Svelte 5.64, SvelteKit 3.7, Fraunces 6, hevc.js 1.10,
+  oxlint 1.100, oxfmt 0.85, zod 4.6.7 (GHSA-mrhx-c7xc-m3w5, dev tooling only);
+  Media3 1.11.2, activity-compose 1.13.1, Roborazzi 1.85, openapi-generator
+  7.29, and the decoder extensions on dav1d 1.6.0 and FFmpeg 9.1.
+- **Web types**: `web/scripts/api-types.ts` replaces openapi-typescript, which
+  held the repository on TypeScript 6.
+
 ## [1.8.0] - 2026-12-17
 
 > On the TV, the player has its own volume and its controls leave by themselves, and a box that lost the dialogue of 5.1 films plays it again.
